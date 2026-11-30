@@ -10,18 +10,15 @@ AeroSpot è disponibile in due edizioni costruite a partire dagli stessi binari 
 
 | Edizione | Per chi è pensata | Cartella Programma | Cartella Dati e Database |
 |---|---|---|---|
-| **Installer (`Setup.exe`)** | Utenti comuni, uso quotidiano | `{localappdata}\Programs\AeroSpot\` | `%LOCALAPPDATA%\AeroSpot\` |
-| **Portable (`.zip`)** | Sviluppatori, chiavette USB, uso nomade | Cartella estratta scelta dall'utente | Cartella locale `Data\` accanto al programma |
+| **Installer (`Setup.exe`)** | Tutti gli utenti Windows (scelta libera di cartella/disco, zero UAC) | Cartella scelta dall'utente (default `{localappdata}\Programs\AeroSpot\`) | `%LOCALAPPDATA%\AeroSpot\` |
 
 ### Avvio dell'Applicazione
-- **Edizione con Installer:** Avvia AeroSpot dal menu Start o dal collegamento sul Desktop.
-- **Edizione Portable:** Estrai l'archivio ZIP ed esegui il launcher nativo `AeroSpot.exe`.
+- Avvia AeroSpot dal menu Start, dal collegamento sul Desktop o tramite `AeroSpot.exe` nella cartella scelta.
 - L'applicazione si avvia silenziosamente in background e posiziona l'icona Fluent scura nell'Area di Notifica (Tray accanto all'orologio di Windows).
 
 ### Chiusura e Disinstallazione
 - **Chiusura completa:** Clic destro sull'icona di AeroSpot nella Tray -> **Esci da AeroSpot**. Tutti i processi (Host, Worker, Tools) vengono terminati in modo pulito e immediato.
-- **Disinstallazione Edizione Installata:** Apri *Impostazioni di Windows* -> *App* -> *App installate* -> cerca **AeroSpot** -> *Disinstalla*. Il programma di disinstallazione ti chiederà se desideri conservare o rimuovere l'indice di ricerca e le impostazioni.
-- **Disinstallazione Edizione Portable:** Esegui `Uninstall.exe` presente nella radice della cartella estratta. Il programma chiude i processi attivi, rimuove l'avvio automatico e le voci contestuali dal registro di Windows, pulisce la cache e cancella la cartella dell'applicazione. In alternativa, puoi eseguire dal terminale:
+- **Disinstallazione di AeroSpot:** Apri *Impostazioni di Windows* -> *App* -> *App installate* -> cerca **AeroSpot** -> *Disinstalla*. Il programma di disinstallazione chiude i processi attivi ed esegue una pulizia al 100% rimuovendo binari, icone, chiavi di registro `HKCU` (avvio automatico e menu contestuale Explorer) e `%LOCALAPPDATA%\AeroSpot\`. In alternativa, puoi pulire il registro da terminale:
 ```cmd
 AeroSpot.Host.exe --cleanup
 ```
@@ -176,13 +173,13 @@ In basso a destra, accanto all'orologio di Windows:
 ## 6. Procedura Dettagliata di Installazione, Aggiornamento e Disinstallazione
 
 ### Modalità Installata (Consigliata)
-1. **Installazione:** Scarica ed esegui `AeroSpot-Setup-v<ver>.exe`. L'installer non richiede privilegi di amministratore e si installa in `{localappdata}\Programs\AeroSpot`. Crea automaticamente le icone nel menu Start e sul Desktop.
-2. **Aggiornamento:** Quando una nuova versione è disponibile, clicca su **"🚀 Aggiorna ora"** nella pillola fluttuante oppure vai in *Impostazioni → Generali → Aggiornamenti dell'applicazione → Verifica aggiornamenti → Installa aggiornamento e riavvia*. L'aggiornamento verifica il checksum SHA-256, chiude i processi attivi e sostituisce i binari conservando integralmente l'indice di ricerca e le impostazioni personali in `%LOCALAPPDATA%\AeroSpot\`.
-3. **Disinstallazione:** Da *App e funzionalità* di Windows, seleziona AeroSpot e clicca *Disinstalla*. L'uninstaller rimuove i binari, le icone, le voci di avvio automatico e ti chiede se cancellare anche il database dell'indice e le preferenze.
+1. **Installazione:** Scarica ed esegui `AeroSpot-Setup-v<ver>-win-x64.exe`. L'installer non richiede privilegi di amministratore (zero UAC) e consente la scelta libera della cartella o disco di destinazione (predefinita: `{localappdata}\Programs\AeroSpot`). Crea automaticamente le icone nel menu Start e (opzionale) sul Desktop, e migra automaticamente eventuali cartelle `Data\` `v1.x` presenti nella stessa directory verso `%LOCALAPPDATA%\AeroSpot\` senza eliminare l'originale.
+2. **Aggiornamento:** Quando una nuova versione è disponibile, clicca su **"🚀 Aggiorna ora"** nella pillola fluttuante oppure vai in *Impostazioni → Generali → Aggiornamenti dell'applicazione → Verifica aggiornamenti → Installa aggiornamento e riavvia*. L'aggiornamento verifica il checksum SHA-256, chiude i processi attivi ed esegue il nuovo installer in modalità silenziosa (`/SILENT`) nella cartella corrente, conservando integralmente l'indice di ricerca e le impostazioni personali in `%LOCALAPPDATA%\AeroSpot\`.
+3. **Disinstallazione:** Da *App e funzionalità* di Windows, seleziona AeroSpot e clicca *Disinstalla*. L'uninstaller esegue una rimozione pulita al 100% dei binari, delle icone, delle chiavi di registro `HKCU` (avvio automatico e metadati) e di `%LOCALAPPDATA%\AeroSpot\` (database, preferenze e log).
 
-### Modalità Portable
-1. **Installazione:** Scarica ed estrai `AeroSpot-v<ver>-win-x64-portable.zip` in qualsiasi cartella locale o unità USB. Avvia `AeroSpot.exe`.
-2. **Aggiornamento 1-Clic (o manuale):** Quando viene rilevata una nuova release su GitHub, clicca **"🚀 Aggiorna ora"** nella pillola fluttuante (oppure in *Impostazioni → Generali → Aggiornamenti → Verifica aggiornamenti → Installa aggiornamento e riavvia*): AeroSpot scarica lo `.zip`, ne verifica l'hash SHA-256 contro `SHA256SUMS.txt`, chiude in sicurezza tutti i processi, aggiorna i binari preservando integralmente la cartella `Data\` e `portable.txt`, e si riavvia automaticamente. In alternativa puoi estrarre manualmente il nuovo ZIP sovrascrivendo i file (la cartella `Data\` non viene toccata).
+### Override Silenzioso Portable (Power User / USB)
+1. **Attivazione:** Crea un file vuoto `portable.txt` accanto ad `AeroSpot.exe` (oppure mantieni una cartella `Data\` esistente accanto ad `AeroSpot.exe` senza usare l'installer). AeroSpot salverà tutti i dati, il database e i log localmente in `Data\`.
+2. **Aggiornamento:** Quando `portable.txt` è presente, AeroSpot cerca eventuali pacchetti `.zip` (con fallback su `.exe`), verifica l'hash SHA-256 contro `SHA256SUMS.txt` e preserva integralmente `Data\` e `portable.txt`.
 3. **Disinstallazione:** Esegui `Uninstall.exe` situato accanto ad `AeroSpot.exe` per una rimozione completa e sicura a zero residui.
 
 ---

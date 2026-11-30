@@ -45,7 +45,7 @@ namespace AeroSpot.Core.Services
         public static string CurrentVersion =>
             typeof(UpdateService).Assembly.GetName().Version is Version v
                 ? $"{v.Major}.{v.Minor}.{v.Build}"
-                : "1.7.0";
+                : "2.0.0";
 
         public const string GitHubRepo = "Ritolino/AeroSpot";
 
@@ -471,6 +471,12 @@ namespace AeroSpot.Core.Services
             return sourceDir;
         }
 
+        public static string BuildInstallerArguments(string installRoot)
+        {
+            string trimmed = (installRoot ?? string.Empty).Trim().TrimEnd('\\', '/');
+            return $"/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR=\"{trimmed}\" /AUTOUPDATE";
+        }
+
         /// <summary>
         /// Verifica l'integrità, prepara lo staging e applica l'aggiornamento in 1 clic (sia .zip portable sia .exe setup),
         /// quindi invoca onShutdownRequested per chiudere Host + Worker in modo coordinato.
@@ -492,12 +498,21 @@ namespace AeroSpot.Core.Services
             string effectiveAssetName = assetFileName ?? Path.GetFileName(downloadedFilePath);
             await VerifyIntegrityAsync(downloadedFilePath, effectiveAssetName, sha256SumsUrl, httpClient, ct).ConfigureAwait(false);
 
+            string installRoot = installRootOverride ?? ResolveInstallRoot();
+            if (IsDevelopmentDirectory(installRoot))
+            {
+                throw new InvalidOperationException(
+                    $"Aggiornamento automatico bloccato per sicurezza nella cartella di sviluppo ({installRoot}).");
+            }
+
             if (downloadedFilePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             {
-                AppLogger.Info($"UpdateService: Avvio installer setup: {downloadedFilePath}");
+                string args = BuildInstallerArguments(installRoot);
+                AppLogger.Info($"UpdateService: Avvio installer setup: {downloadedFilePath} {args}");
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = downloadedFilePath,
+                    Arguments = args,
                     UseShellExecute = true
                 });
 
@@ -507,13 +522,6 @@ namespace AeroSpot.Core.Services
 
             if (downloadedFilePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
             {
-                string installRoot = installRootOverride ?? ResolveInstallRoot();
-                if (IsDevelopmentDirectory(installRoot))
-                {
-                    throw new InvalidOperationException(
-                        $"Aggiornamento automatico bloccato per sicurezza nella cartella di sviluppo ({installRoot}).");
-                }
-
                 string stagingSourceDir = StageZipUpdate(downloadedFilePath);
                 string stagingRootToClean = stagingSourceDir;
                 var parentDir = Directory.GetParent(stagingSourceDir);
@@ -522,7 +530,8 @@ namespace AeroSpot.Core.Services
                     stagingRootToClean = parentDir.FullName;
                 }
 
-                bool wasPortable = File.Exists(Path.Combine(installRoot, "portable.txt"));
+                bool wasPortable = File.Exists(Path.Combine(installRoot, "portable.txt")) ||
+                                   File.Exists(Path.Combine(installRoot, "app", "portable.txt"));
                 string updatesDir = Path.Combine(Path.GetTempPath(), "AeroSpot_Updates");
                 Directory.CreateDirectory(updatesDir);
                 string scriptPath = Path.Combine(updatesDir, "apply_update.ps1");

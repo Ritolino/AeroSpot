@@ -323,7 +323,7 @@ namespace AeroSpot.Worker
             // 8. Version Info
             var ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             string verStr = ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.0.0";
-            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "29.11.2026");
+            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "30.11.2026");
 
             // 8b. Aggiornamenti dell'applicazione (GitHub Release Checker)
             TxtCurrentAppVersion.Text = "v" + AeroSpot.Core.Services.UpdateService.CurrentVersion;

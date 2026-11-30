@@ -10,18 +10,15 @@ AeroSpot is distributed in two editions built from the exact same compiled binar
 
 | Edition | Target Audience | Program Folder | Data & Database Folder |
 |---|---|---|---|
-| **Installer (`Setup.exe`)** | Everyday users, permanent installation | `{localappdata}\Programs\AeroSpot\` | `%LOCALAPPDATA%\AeroSpot\` |
-| **Portable (`.zip`)** | Developers, USB drives, portable usage | User-selected extracted folder | Local `Data\` subfolder beside program files |
+| **Installer (`Setup.exe`)** | All Windows users (free folder/drive selection, zero UAC) | User-chosen folder (default `{localappdata}\Programs\AeroSpot\`) | `%LOCALAPPDATA%\AeroSpot\` |
 
 ### Launching the Application
-- **Installed Edition:** Launch AeroSpot from the Start menu or the Desktop shortcut.
-- **Portable Edition:** Extract the ZIP archive and run the native launcher `AeroSpot.exe`.
+- Launch AeroSpot from the Start menu, Desktop shortcut, or `AeroSpot.exe` in your chosen installation folder.
 - The application launches silently in the background and places its dark Fluent icon in the System Tray next to the Windows clock.
 
 ### Clean Exit and Uninstallation
 - **Clean exit:** Right-click the AeroSpot icon in the system tray -> **Exit AeroSpot**. All processes (Host, Worker, Tools) terminate cleanly and immediately.
-- **Uninstalling Installed Edition:** Open Windows *Settings* -> *Apps* -> *Installed apps* -> search for **AeroSpot** -> *Uninstall*. The uninstaller will prompt whether you wish to keep or delete your search index and user preferences.
-- **Uninstalling Portable Edition:** Run `Uninstall.exe` located in the root of the extracted folder. It terminates active processes, cleans autostart and context entries from the Windows Registry, purges cache, and deletes the application folder. Alternatively, execute from terminal:
+- **Uninstalling AeroSpot:** Open Windows *Settings* -> *Apps* -> *Installed apps* -> search for **AeroSpot** -> *Uninstall*. The uninstaller terminates active processes and performs a 100% clean removal of binaries, shortcuts, `HKCU` registry entries (autostart and Explorer context menu), and `%LOCALAPPDATA%\AeroSpot\`. Alternatively, clean registry entries manually from terminal:
 ```cmd
 AeroSpot.Host.exe --cleanup
 ```
@@ -176,13 +173,13 @@ In the bottom-right corner, next to the Windows clock:
 ## 6. Installation, Update, and Uninstallation Guide
 
 ### Installed Edition (Recommended)
-1. **Installation:** Download and run `AeroSpot-Setup-v<ver>.exe`. Installs per-user into `{localappdata}\Programs\AeroSpot` without requiring UAC administrator privileges. Creates Start Menu and Desktop shortcuts.
-2. **Updating:** When an update is detected, click **"🚀 Update now"** in the floating notification pill (or go to *Settings → General → Application Updates → Check for Updates → Install Update & Restart*). The updater verifies the SHA-256 checksum, terminates active processes, and replaces program binaries while preserving your search database and preferences intact in `%LOCALAPPDATA%\AeroSpot\`.
-3. **Uninstallation:** From Windows *Installed Apps*, select AeroSpot and click *Uninstall*. The uninstaller cleans program files, shortcuts, autostart entries, and prompts whether to keep or remove the index database.
+1. **Installation:** Download and run `AeroSpot-Setup-v<ver>-win-x64.exe`. Installs per-user without requiring UAC administrator privileges, letting you freely choose the destination folder or drive (default: `{localappdata}\Programs\AeroSpot`). Creates Start Menu and optional Desktop shortcuts, and automatically migrates any legacy `v1.x` `Data\` folder from the same directory into `%LOCALAPPDATA%\AeroSpot\` without deleting the original backup.
+2. **Updating:** When an update is detected, click **"🚀 Update now"** in the floating notification pill (or go to *Settings → General → Application Updates → Check for Updates → Install Update & Restart*). The updater verifies the SHA-256 checksum, terminates active processes, and runs the new installer silently (`/SILENT`) into your current installation folder while preserving your search database and preferences intact in `%LOCALAPPDATA%\AeroSpot\`.
+3. **Uninstallation:** From Windows *Installed Apps*, select AeroSpot and click *Uninstall*. The uninstaller performs a 100% clean removal of program files, shortcuts, `HKCU` registry entries (autostart and install metadata), and `%LOCALAPPDATA%\AeroSpot\` (index database, preferences, and logs).
 
-### Portable Edition
-1. **Installation:** Download and extract `AeroSpot-v<ver>-win-x64-portable.zip` into any folder or USB drive. Run `AeroSpot.exe`.
-2. **1-Click Auto-Update (or Manual):** When a new release is detected on GitHub, click **"🚀 Update now"** in the floating notification pill (or open *Settings → General → Application Updates → Check for Updates → Install Update & Restart*): AeroSpot downloads the `.zip`, verifies its SHA-256 checksum against `SHA256SUMS.txt`, cleanly closes all processes, replaces binaries while strictly preserving `Data\` and `portable.txt`, and relaunches automatically. You can also extract a new ZIP manually over existing files (`Data\` remains untouched).
+### Silent Portable Override (Power Users / USB)
+1. **Activation:** Create an empty `portable.txt` file beside `AeroSpot.exe` (or keep a legacy `Data\` folder next to `AeroSpot.exe` without running the installer). AeroSpot will store all data, database, and logs locally inside `Data\`.
+2. **Updating:** When `portable.txt` is present, AeroSpot checks for `.zip` packages if available (falling back to `.exe`), verifies the SHA-256 checksum against `SHA256SUMS.txt`, and preserves `Data\` and `portable.txt`.
 3. **Uninstallation:** Run `Uninstall.exe` beside `AeroSpot.exe` for an automated, zero-residue cleanup.
 
 ---
