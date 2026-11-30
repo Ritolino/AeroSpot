@@ -8,6 +8,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
     <Product>AeroSpot</Product>
     <AssemblyTitle>AeroSpot Tools</AssemblyTitle>
     <Description>AeroSpot Background AI Satellite Worker</Description>
@@ -27,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\AeroSpot.Worker\Converters.cs" Link="Converters.cs" />
     <Compile Include="..\AeroSpot.Worker\Services\MediaConversionService.cs" Link="MediaConversionService.cs" />
     <Compile Include="..\AeroSpot.Worker\Services\MediaCompatibilityService.cs" Link="MediaCompatibilityService.cs" />
     <Compile Include="..\AeroSpot.Worker\Services\VideoMetadataService.cs" Link="VideoMetadataService.cs" />
@@ -34,6 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Page Include="..\AeroSpot.Worker\Themes\AeroSpotTheme.xaml" Link="Themes\AeroSpotTheme.xaml" SubType="Designer" Generator="MSBuild:Compile" />
     <Page Include="..\AeroSpot.Worker\FloatingNotificationWindow.xaml" Link="FloatingNotificationWindow.xaml" SubType="Designer" Generator="MSBuild:Compile" />
   </ItemGroup>
 

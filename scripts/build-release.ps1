@@ -10,7 +10,7 @@
 .PARAMETER Runtime
     Target Runtime Identifier (predefinito: win-x64).
 .PARAMETER Version
-    Versione di release (predefinito: letta da Directory.Build.props, fallback 1.6.1).
+    Versione di release (predefinito: letta da Directory.Build.props, fallback 1.7.0).
 .PARAMETER NoReadyToRun
     Disabilita la precompilazione AOT ReadyToRun (predefinita attiva).
 .PARAMETER OutDir
@@ -47,7 +47,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
         $Version = $propsXml.Project.PropertyGroup.Version
     }
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        $Version = "1.6.1"
+        $Version = "1.7.0"
     }
 }
 $dotnet = "dotnet"

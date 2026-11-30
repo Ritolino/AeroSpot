@@ -723,5 +723,27 @@ namespace AeroSpot.Tests
                 catch { }
             }
         }
+
+        [TestMethod]
+        public void PathFilter_IsCustomSystemDriveRootEligible_AllowsUserFoldersAndBlocksSystemOrHidden()
+        {
+            Assert.IsTrue(PathFilter.IsCustomSystemDriveRootEligible("MyApps", FileAttributes.Directory));
+            Assert.IsTrue(PathFilter.IsCustomSystemDriveRootEligible("Projects", FileAttributes.Directory));
+
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Windows", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Users", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("ProgramData", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Program Files", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Program Files (x86)", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Recovery", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("PerfLogs", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("NVIDIA", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("$Recycle.Bin", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible(".cache", FileAttributes.Directory));
+
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("SecretFolder", FileAttributes.Directory | FileAttributes.Hidden));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("SysFolder", FileAttributes.Directory | FileAttributes.System));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("JunctionFolder", FileAttributes.Directory | FileAttributes.ReparsePoint));
+        }
     }
 }

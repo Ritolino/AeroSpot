@@ -51,6 +51,16 @@ namespace AeroSpot.Core.Config
             return dir;
         }
 
+        public static string GetModelsDirectory()
+        {
+            string dir = Path.Combine(GetDataDirectory(), "models");
+            if (!Directory.Exists(dir))
+            {
+                try { Directory.CreateDirectory(dir); } catch { }
+            }
+            return dir;
+        }
+
         /// <summary>
         /// Resets cached path (useful for testing or when moving folders).
         /// </summary>

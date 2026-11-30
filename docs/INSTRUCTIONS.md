@@ -35,7 +35,7 @@ AeroSpot.Host.exe --cleanup
 - Summon AeroSpot instantly from any application or screen.
 
 ### How to Search
-1. Press the keyboard shortcut: the fluid dark acrylic search bar appears centered at the top of your active screen.
+1. Press the keyboard shortcut: the fluid dark graphite (*Spotlight Graphite*) search bar appears centered at the top of your active screen.
 2. Type what you are looking for:
    - **Installed and system applications** (e.g. *Chrome*, *Notepad*, *Calculator*, *Terminal*, *VS Code*, *Steam*, Store/UWP apps like *WhatsApp* indexed via `shell:AppsFolder` and `Program Files`; `.lnk`/`.url` shortcut files are excluded from search results to prevent duplicates)
    - **Documents and files** (e.g. *report.docx*, *sheet.xlsx*, *project.py*, *image.png*, *video.mp4*)
@@ -81,7 +81,7 @@ Right-clicking any search result in Spotlight, inside QuickLook, or via the casc
 - **📑 Merge selected PDFs:** Selecting two or more `.pdf` files in File Explorer merges them into a single unified document preserving all vector graphics and selectable text.
 - **🎬 Convert to MP4 / 🎵 Extract MP3 & WAV:** Converts non-MP4 videos (MKV, AVI, MOV, WMV, WEBM) to compatible MP4 via FFmpeg or extracts high-quality MP3/WAV audio.
 - **✨ Remove Background (AI):** Cuts out photo backgrounds (single or multi-file batch) using a local Onnx/DirectML neural model with DirectX 12 GPU acceleration and CPU fallback. The primary `RMBG-1.4` model (~176 MB, with ~4.7 MB `u2netp` fallback) is downloaded on-demand upon first use.
-- **Smart Multi-Monitor Progress Pill:** Every task displays a sleek Dark Acrylic notification anchored flush inside the bottom-right corner of the **currently active monitor** (per-monitor DPI aware) with accurate live progress and a "Show in folder" button upon completion.
+- **Smart Multi-Monitor Progress Pill:** Every task displays a sleek dark graphite (*Spotlight Graphite*) notification anchored flush inside the bottom-right corner of the **currently active monitor** (per-monitor DPI aware) with accurate live progress and a "Show in folder" button upon completion.
 
 ---
 
@@ -94,7 +94,7 @@ When in **File Explorer**, on the **Desktop**, or inside **Open / Save / Attach 
 4. Press **Space** (or **Esc**) again to close the preview.
 
 ### Interactive Features in Preview:
-- **Right-Click Context Menu:** Right-clicking anywhere within the QuickLook preview window brings up a Dark Fluent context menu granting direct access to all conversion tools, file management, and window controls.
+- **Right-Click Context Menu:** Right-clicking anywhere within the QuickLook preview window brings up a unified dark graphite (*Spotlight Graphite*) context menu granting direct access to all conversion tools, file management, and window controls.
 - **Manual Rotation (Photos & Videos):** Dedicated **⟳** button in the QuickLook header to rotate preview by 90° clockwise per click (0° → 90° → 180° → 270°). The window geometry and aspect ratio automatically adapt to the rotated view, eliminating black bars or letterboxing. Rotation is view-only in real time: the underlying file is never modified or rewritten on disk.
 - **Universal View/Zoom Reset (`R`):** Pressing **`R`** (or clicking the `1:1` / `"↺ Reset view"` button) immediately resets camera view or 1:1 zoom across 3D models (`.stl`/`.3mf`), images, PDFs, and PreviewHandlers.
 - **Mouse Wheel Zoom (Images & PDFs):** Zoom in or out smoothly using `Ctrl + Mouse Wheel` (or mouse wheel on images/3D) anchored directly at the mouse cursor.
@@ -165,7 +165,7 @@ The Settings window is organized into three clean, focused sections (plus the bo
 
 In the bottom-right corner, next to the Windows clock:
 - **Left-Click (or double click):** Summons Spotlight quick search.
-- **Right-Click:** Native Win32 context menu featuring:
+- **Right-Click:** Dark-mode native Win32 context menu featuring:
   - *Open AeroSpot (`Alt + Space`)*
   - *Settings...*
   - *Status: Worker: Idle / Active* (read-only indicator showing whether the UI worker is idle or active in memory)

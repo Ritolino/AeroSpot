@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using AeroSpot.Core.Config;
+using AeroSpot.Core.Native;
 using AeroSpot.Core.Search;
 using AeroSpot.Host.Native;
 using AeroSpot.Host.Services;
@@ -226,6 +227,30 @@ namespace AeroSpot.Tests
                     try { File.Delete(tempConfigPath); } catch { }
                 }
             }
+        }
+
+        [TestMethod]
+        public void Win32_EnableNativeDarkMenus_DoesNotThrow_AndPreferredAppModeValuesMatchContract()
+        {
+            var expectedModes = new Dictionary<string, int>
+            {
+                [nameof(Win32.PreferredAppMode.Default)] = 0,
+                [nameof(Win32.PreferredAppMode.AllowDark)] = 1,
+                [nameof(Win32.PreferredAppMode.ForceDark)] = 2,
+                [nameof(Win32.PreferredAppMode.ForceLight)] = 3,
+                [nameof(Win32.PreferredAppMode.Max)] = 4
+            };
+
+            foreach (Win32.PreferredAppMode mode in Enum.GetValues<Win32.PreferredAppMode>())
+            {
+                string name = mode.ToString();
+                Assert.IsTrue(expectedModes.TryGetValue(name, out int expectedValue), $"Unexpected PreferredAppMode member '{name}'.");
+                Assert.AreEqual(expectedValue, Convert.ToInt32(mode), $"PreferredAppMode.{name} numeric value mismatch.");
+            }
+            Assert.HasCount(expectedModes.Count, Enum.GetValues<Win32.PreferredAppMode>());
+
+            Win32.EnableNativeDarkMenus();
+            StaTestRunner.Run(() => Win32.EnableNativeDarkMenus());
         }
     }
 }

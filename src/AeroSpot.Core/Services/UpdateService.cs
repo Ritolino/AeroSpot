@@ -45,7 +45,7 @@ namespace AeroSpot.Core.Services
         public static string CurrentVersion =>
             typeof(UpdateService).Assembly.GetName().Version is Version v
                 ? $"{v.Major}.{v.Minor}.{v.Build}"
-                : "1.6.1";
+                : "1.7.0";
 
         public const string GitHubRepo = "Ritolino/AeroSpot";
 

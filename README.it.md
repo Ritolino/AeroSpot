@@ -24,7 +24,7 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
 | Edizione | Per chi è consigliata | Caratteristiche Principali | Download |
 | :--- | :--- | :--- | :--- |
 | **🪟 Setup Unificato (.exe)** *(In arrivo)* | Utenti quotidiani e Portable | Wizard guidato con scelta tra Installazione Standard (`{localappdata}\Programs\AeroSpot`) e Modalità Portable, scelta libera della cartella, zero UAC, aggiornamenti silenziosi 1-clic | *In arrivo* |
-| **📦 Pacchetto Portable (.zip)** | Versione attuale v1.6.2 | Estrai ed esegui `AeroSpot.exe`. Dati salvati esclusivamente nella sottocartella locale `Data\` | [**Scarica AeroSpot v1.6.2 Portable (.zip)**](https://github.com/Ritolino/AeroSpot/releases/download/v1.6.2/AeroSpot-v1.6.2-win-x64-portable.zip) |
+| **📦 Pacchetto Portable (.zip)** | Versione attuale v1.7.0 | Estrai ed esegui `AeroSpot.exe`. Dati salvati esclusivamente nella sottocartella locale `Data\` | [**Scarica AeroSpot v1.7.0 Portable (.zip)**](https://github.com/Ritolino/AeroSpot/releases/download/v1.7.0/AeroSpot-v1.7.0-win-x64-portable.zip) |
 
 ---
 
@@ -32,8 +32,8 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
 
 - **🔒 100% Privata, Zero Telemetria e Zero Privilegi Admin (No UAC):** Tutte le ricerche, l'indicizzazione SQLite e le anteprime file avvengono rigorosamente offline in locale senza socket in ascolto né telemetria. Tutte le scritture restano confinate al profilo utente (`HKCU`, `%LOCALAPPDATA%\AeroSpot` o cartella locale `Data\` in modalità portable). Connessioni di rete solo su richiesta esplicita (controllo update GitHub Releases o download modello AI al primo utilizzo).
 - **⚡ Ultra-Leggera (< 10 MB Private Bytes) e Zero CPU Idle (0.0%):**
-  - **AeroSpot Host:** Coordinatore Win32 puro residente (~7–8 MB Private Bytes a riposo, 0.00%–0.05% CPU, zero dipendenze WPF/WinForms) per hook tastiera globali e tray icon.
-  - **AeroSpot Worker:** Motore grafico WPF avviato su richiesta; si chiude dopo 30s di inattività (o rilascia la RAM a ~3.8–9.5 MB Working Set con `EmptyWorkingSet` in modalità *Keep-Warm*).
+  - **AeroSpot Host:** Coordinatore Win32 puro residente (~7–8 MB Private Bytes a riposo, 0.00%–0.05% CPU, zero dipendenze WPF/WinForms) per hook tastiera globali e **Tray Menu Dark nativo Win32**.
+  - **AeroSpot Worker:** Motore grafico WPF puro con design system **Spotlight Graphite** (superfici neutre `#141414`/`#1E1E1E`, accenti `#0284C7`/`#38BDF8`, header Impostazioni animato a 3 tab, Toggle Switch personalizzati e ContextMenu scuri unificati); avviato su richiesta, si chiude dopo 30s di inattività (o rilascia la RAM a ~3.8–9.5 MB Working Set con `EmptyWorkingSet` in modalità *Keep-Warm*).
   - **AeroSpot Tools:** Processo satellite effimero per inferenza AI DirectML DirectX 12 GPU e strumenti batch Explorer (0 MB a riposo).
 - **🚀 Ricerca Istantanea Spotlight (`Alt + Spazio`):**
   - Scorciatoia globale richiamabile all'istante da qualsiasi app o finestra a schermo intero.

@@ -235,6 +235,51 @@ namespace AeroSpot.Core.Search
             return _excludedSegments.ToArray();
         }
 
+        private static readonly HashSet<string> ExcludedSystemDriveRootFolders = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Windows",
+            "Users",
+            "Program Files",
+            "Program Files (x86)",
+            "ProgramData",
+            "Recovery",
+            "PerfLogs",
+            "MSOCache",
+            "Drivers",
+            "Intel",
+            "AMD",
+            "NVIDIA",
+            "OneDriveTemp",
+            "Config.Msi",
+            "Documents and Settings",
+            "$Recycle.Bin",
+            "System Volume Information",
+            "Windows.old",
+            "$Windows.~BT",
+            "$Windows.~WS",
+            "ESD"
+        };
+
+        /// <summary>
+        /// Determina se una cartella nella radice del disco di sistema è una cartella personalizzata dell'utente idonea all'indicizzazione.
+        /// </summary>
+        public static bool IsCustomSystemDriveRootEligible(string folderName, FileAttributes attributes)
+        {
+            if (string.IsNullOrWhiteSpace(folderName) ||
+                folderName.StartsWith('$') ||
+                folderName.StartsWith('.'))
+            {
+                return false;
+            }
+
+            if ((attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) != 0)
+            {
+                return false;
+            }
+
+            return !ExcludedSystemDriveRootFolders.Contains(folderName);
+        }
+
         public static IEnumerable<string> GetWhitelistedScanRoots()
         {
             var roots = new List<string>();
@@ -254,7 +299,7 @@ namespace AeroSpot.Core.Search
                 }
             }
 
-            // Radici pertinenti sull'unità di sistema (applicazioni, menu start e cartelle utente)
+            // Radici pertinenti sull'unità di sistema (applicazioni, menu start, cartelle utente e cartelle personalizzate in C:\)
             if (_allowedDriveLetters.Contains(sysDriveChar) || _allowedDriveLetters.Contains(char.ToLowerInvariant(sysDriveChar)))
             {
                 AddIfExists(roots, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
@@ -272,6 +317,44 @@ namespace AeroSpot.Core.Search
                     AddIfExists(roots, Path.Combine(userProfile, "Videos"));
                     AddIfExists(roots, Path.Combine(userProfile, "Music"));
                 }
+
+                // Include automaticamente le cartelle personalizzate non di sistema nella radice del disco di sistema (es. C:\Programmi_miei, C:\Progetti)
+                try
+                {
+                    var sysRootDir = new DirectoryInfo($"{sysDriveChar}:\\");
+                    if (sysRootDir.Exists)
+                    {
+                        var enumOpts = new EnumerationOptions
+                        {
+                            IgnoreInaccessible = true,
+                            ReturnSpecialDirectories = false
+                        };
+
+                        foreach (var dir in sysRootDir.EnumerateDirectories("*", enumOpts))
+                        {
+                            if (!IsCustomSystemDriveRootEligible(dir.Name, dir.Attributes))
+                            {
+                                continue;
+                            }
+
+                            bool alreadyIncluded = false;
+                            foreach (var existing in roots)
+                            {
+                                if (string.Equals(existing, dir.FullName, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    alreadyIncluded = true;
+                                    break;
+                                }
+                            }
+
+                            if (!alreadyIncluded)
+                            {
+                                AddIfExists(roots, dir.FullName);
+                            }
+                        }
+                    }
+                }
+                catch { }
             }
 
             return roots;

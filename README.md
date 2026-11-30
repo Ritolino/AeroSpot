@@ -24,7 +24,7 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
 | Edition | Recommended For | Key Characteristics | Download Link |
 | :--- | :--- | :--- | :--- |
 | **🪟 Unified Setup (.exe)** *(Coming Soon)* | Everyday & Portable users | Guided wizard with choice between Standard Install (`{localappdata}\Programs\AeroSpot`) and Portable Mode, free folder selection, zero UAC, silent 1-click updates | *Coming Soon* |
-| **📦 Portable Package (.zip)** | Current v1.6.2 release | Extract and run `AeroSpot.exe`. User data saved strictly in local `Data\` subfolder | [**Download AeroSpot v1.6.2 Portable (.zip)**](https://github.com/Ritolino/AeroSpot/releases/download/v1.6.2/AeroSpot-v1.6.2-win-x64-portable.zip) |
+| **📦 Portable Package (.zip)** | Current v1.7.0 release | Extract and run `AeroSpot.exe`. User data saved strictly in local `Data\` subfolder | [**Download AeroSpot v1.7.0 Portable (.zip)**](https://github.com/Ritolino/AeroSpot/releases/download/v1.7.0/AeroSpot-v1.7.0-win-x64-portable.zip) |
 
 ---
 
@@ -32,8 +32,8 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
 
 - **🔒 100% Private, Zero Telemetry & Zero Admin (No UAC):** All search queries, SQLite indexing, and file previews run strictly offline on your machine with zero listening sockets and zero analytics. Writes stay strictly inside your user profile (`HKCU`, `%LOCALAPPDATA%\AeroSpot`, or local `Data\` in portable mode). Network calls occur only on explicit user demand (GitHub Releases update check or optional AI model download).
 - **⚡ Ultra-Lightweight (< 10 MB Private Bytes) & Zero CPU Idle (0.0%):**
-  - **AeroSpot Host:** Pure native Win32 background coordinator (~7–8 MB Private Bytes at rest, 0.00%–0.05% CPU, zero WPF/WinForms dependencies) managing global keyboard hooks and tray coordination.
-  - **AeroSpot Worker:** High-performance WPF UI engine spawned on demand for search and previews; automatically exits after 30s idle (or shrinks to ~3.8–9.5 MB Working Set via `EmptyWorkingSet` in *Keep-Warm* mode).
+  - **AeroSpot Host:** Pure native Win32 background coordinator (~7–8 MB Private Bytes at rest, 0.00%–0.05% CPU, zero WPF/WinForms dependencies) managing global keyboard hooks and a **native Win32 Dark Mode tray menu**.
+  - **AeroSpot Worker:** High-performance pure-WPF UI engine styled with the **Spotlight Graphite** design system (neutral `#141414`/`#1E1E1E` surfaces, `#0284C7`/`#38BDF8` accents, animated 3-tab Settings header, custom Toggle Switches, and unified Dark Context Menus); spawned on demand and automatically exits after 30s idle (or shrinks to ~3.8–9.5 MB Working Set via `EmptyWorkingSet` in *Keep-Warm* mode).
   - **AeroSpot Tools:** Ephemeral satellite process for DirectML DirectX 12 GPU AI background removal and Explorer multi-file batch tools (0 MB at rest).
 - **🚀 Instant Spotlight Search (`Alt + Space`):**
   - Global hotkey callable instantly from any application or full-screen window.

@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.7.0] — 2026-11-30 (Spotlight Graphite UI Redesign)
+
+### Added
+- **Shared *Spotlight Graphite* Design System (`src/AeroSpot.Worker/Themes/AeroSpotTheme.xaml`, `App.xaml`, `App.xaml.cs`, `Converters.cs`, `AeroSpot.Tools.csproj`):**
+  - Introduced a pure-WPF `ResourceDictionary` with zero third-party UI libraries defining the neutral graphite palette (`#141414`/`#1E1E1E`/`#181818`/`#242426`/`#1C1C1E`), bright blue accents (`#0284C7`/`#38BDF8`), `SlimDarkScrollBar`, animated `ToggleSwitchStyle`, vector `DarkCheckBoxStyle`, `DarkComboBoxStyle` with rotating chevron and active accent bar, unified button styles (`PrimaryButtonStyle`, `SecondaryButtonStyle`, `GhostButtonStyle`, `DangerButtonStyle`, `SuccessButtonStyle`, `InfoCircleButtonStyle`), keyed `DarkTextBoxStyle`, `DarkProgressBarStyle`, and implicit `ContextMenu`/`Separator`/`MenuItem` (supporting `Tag="Danger"`), plus standalone resource loading for `AeroSpot.Tools` and `StaTestRunner`.
+- **Native Win32 Dark Tray Menu (`src/AeroSpot.Core/Native/Win32.cs`, `src/AeroSpot.Host/Program.cs`):**
+  - Added `Win32.EnableNativeDarkMenus()` (`uxtheme.dll` ordinals `#135` `SetPreferredAppMode(AllowDark)` and `#136` `FlushMenuThemes()` wrapped in safe exception handling) invoked at `AeroSpot.Host` startup to render the native Win32 tray context menu in Windows 11 Dark Mode with zero WPF/WinForms dependencies and zero memory overhead.
+- **GitHub Actions Portable Release Workflow & Anti-AV Release Checklist (`.github/workflows/windows-release.yml`, `Docs/RELEASE_AV_CHECKLIST.md`):**
+  - Added `.github/workflows/windows-release.yml` to build, test, and package `AeroSpot-v<Version>-win-x64-portable.zip` plus UTF-8 (no BOM) `SHA256SUMS.txt` on `windows-latest`, attaching both artifacts to GitHub Releases on `v*` tags.
+  - Added `Docs/RELEASE_AV_CHECKLIST.md` with free post-release VirusTotal, Kaspersky OpenTIP, and Microsoft WDSI submission steps.
+
+### Changed
+- **SettingsWindow Animated 3-Tab Header & Card Redesign (`SettingsWindow.xaml`, `SettingsWindow(1).xaml.cs`):**
+  - Redesigned the Settings navigation header with 3 top tabs (`General | QuickLook | Spot`) inside a `#141414` track, animated sliding blue pill indicator (`TabActiveIndicator`), directional cross-slide and fade transitions, and Windows 11 / *Spotlight Graphite* section cards with `ToggleSwitchStyle` toggles, 2x3 `DarkCheckBoxStyle` grid, info callouts, and `#242426` category hierarchy cards while preserving all `AppConfig` keys and 100% IT/EN localization parity.
+- **Spotlight, QuickLook & Floating Notification UI Alignment (`MainWindow.xaml`, `MainWindow.xaml.cs`, `PreviewWindow.xaml`, `FloatingNotificationWindow.xaml`):**
+  - Aligned window chrome (`#1E1E1E`/`#1C1C1E` surfaces, `#3D3D42` borders), inherited unified context menus (`Tag="Danger"` on file deletion), `#262629`/`#0284C7`/`#38BDF8` Spotlight filter pills, `#38BDF8` QuickLook `AppleVideoSlider` active track with thumb hover, and `DarkProgressBarStyle` / unified buttons in `FloatingNotificationWindow`.
+- **Internal Version Bump (`1.7.0` / `29.11.2026`) & Documentation Alignment (`Directory.Build.props`, `Launcher`, `Uninstaller`, `UpdateService.cs`, `build-release.ps1`, `Docs/`):**
+  - Updated internal version metadata and fallbacks to `1.7.0` (UI build date `29.11.2026`), aligned `Docs/ISTRUZIONI.md`, `Docs/INSTRUCTIONS.md`, and offline HTML guides to *Spotlight Graphite* and dark-mode Win32 tray menus, and sanitized test fixture paths for Zero-PII compliance.
+- **Privacy & Publisher Metadata Alignment (`LICENSE`, `README*.md`, `Directory.Build.props`, `AssemblyCompany` / `AssemblyCopyright`):** Aligned all copyright, assembly metadata, and documentation references to `Ritolino` (`@Ritolino`).
+
+### Fixed
+- **Automatic Indexing of Custom System-Drive Root Folders (`PathFilter.cs`):** Extended `PathFilter.GetWhitelistedScanRoots()` to automatically include non-hidden, non-system user-created directories at the root of the system drive (e.g., `C:\MyApps`, `C:\Projects`) while skipping OS/vendor folders (`Windows`, `Users`, `ProgramData`, `Recovery`, `PerfLogs`, GPU driver folders, hidden/system/reparse points).
+- **Portable Mode AI Model Storage & PE Metadata/Icon Completeness (`AppDataPath.cs`, `OnnxBackgroundRemover.cs`, `AeroSpot.Core.csproj`, `AeroSpot.Tools.csproj`, `PublicDistributionConfigTests.cs`):**
+  - Added `AppDataPath.GetModelsDirectory()` and routed `OnnxBackgroundRemover` through it so downloaded ONNX models (`rmbg-1.4.onnx`) stay inside `Data\models\` when `portable.txt` is present instead of writing to `%LOCALAPPDATA%\AeroSpot\models`.
+  - Added explicit `AssemblyTitle`/`Description` to `AeroSpot.Core.csproj` and embedded `assets\app.ico` (`ApplicationIcon`) into `AeroSpot.Tools.csproj` for uniform PE `VersionInfo` and icon resources across all 5 AeroSpot binaries.
+
+### Post-Release Action (GitHub)
+- After publishing the clean `v1.7.0` Windows `.zip` binaries built with `Ritolino` metadata, delete the legacy GitHub Releases / `.zip` assets (`v1.0.0`–`v1.6.2`) whose prebuilt `.exe` files still embed legacy `CompanyName` / `LegalCopyright` metadata.
+
+---
+
 ## [1.6.2] — 2026-11-25 (Fullscreen Zoom, Explorer Arrow Navigation & Docs Alignment)
 
 ### Added
