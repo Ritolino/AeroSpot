@@ -162,28 +162,20 @@
 </tr></thead><tbody>
 <tr>
 <td><strong>Installer (<code>Setup.exe</code>)</strong></td>
-<td>Utenti comuni, uso quotidiano</td>
-<td><code>{localappdata}\Programs\AeroSpot\</code></td>
+<td>Tutti gli utenti Windows (scelta libera di cartella/disco, zero UAC)</td>
+<td>Cartella scelta dall&#39;utente (default <code>{localappdata}\Programs\AeroSpot\</code>)</td>
 <td><code>%LOCALAPPDATA%\AeroSpot\</code></td>
-</tr>
-<tr>
-<td><strong>Portable (<code>.zip</code>)</strong></td>
-<td>Sviluppatori, chiavette USB, uso nomade</td>
-<td>Cartella estratta scelta dall&#39;utente</td>
-<td>Cartella locale <code>Data\</code> accanto al programma</td>
 </tr>
 </tbody></table></div>
 <h3>Avvio dell&#39;Applicazione</h3>
 <ul>
-<li><strong>Edizione con Installer:</strong> Avvia AeroSpot dal menu Start o dal collegamento sul Desktop.</li>
-<li><strong>Edizione Portable:</strong> Estrai l&#39;archivio ZIP ed esegui il launcher nativo <code>AeroSpot.exe</code>.</li>
+<li>Avvia AeroSpot dal menu Start, dal collegamento sul Desktop o tramite <code>AeroSpot.exe</code> nella cartella scelta.</li>
 <li>L&#39;applicazione si avvia silenziosamente in background e posiziona l&#39;icona Fluent scura nell&#39;Area di Notifica (Tray accanto all&#39;orologio di Windows).</li>
 </ul>
 <h3>Chiusura e Disinstallazione</h3>
 <ul>
 <li><strong>Chiusura completa:</strong> Clic destro sull&#39;icona di AeroSpot nella Tray -&gt; <strong>Esci da AeroSpot</strong>. Tutti i processi (Host, Worker, Tools) vengono terminati in modo pulito e immediato.</li>
-<li><strong>Disinstallazione Edizione Installata:</strong> Apri <em>Impostazioni di Windows</em> -&gt; <em>App</em> -&gt; <em>App installate</em> -&gt; cerca <strong>AeroSpot</strong> -&gt; <em>Disinstalla</em>. Il programma di disinstallazione ti chieder&#224; se desideri conservare o rimuovere l&#39;indice di ricerca e le impostazioni.</li>
-<li><strong>Disinstallazione Edizione Portable:</strong> Esegui <code>Uninstall.exe</code> presente nella radice della cartella estratta. Il programma chiude i processi attivi, rimuove l&#39;avvio automatico e le voci contestuali dal registro di Windows, pulisce la cache e cancella la cartella dell&#39;applicazione. In alternativa, puoi eseguire dal terminale:</li>
+<li><strong>Disinstallazione di AeroSpot:</strong> Apri <em>Impostazioni di Windows</em> -&gt; <em>App</em> -&gt; <em>App installate</em> -&gt; cerca <strong>AeroSpot</strong> -&gt; <em>Disinstalla</em>. Il programma di disinstallazione chiude i processi attivi ed esegue una pulizia al 100% rimuovendo binari, icone, chiavi di registro <code>HKCU</code> (avvio automatico e menu contestuale Explorer) e <code>%LOCALAPPDATA%\AeroSpot\</code>. In alternativa, puoi pulire il registro da terminale:</li>
 </ul>
 <pre><code>AeroSpot.Host.exe --cleanup
 </code></pre>
