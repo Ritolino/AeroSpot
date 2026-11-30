@@ -17,8 +17,10 @@
     Cartella di destinazione dei binari pubblicati.
 .PARAMETER SkipTests
     Se saltare l'esecuzione preventiva dei test unitari (predefinito: $false).
-.PARAMETER NoZip
-    Non genera l'archivio ZIP pronto alla distribuzione (predefinito attiva).
+.PARAMETER NoInstaller
+    Salta la compilazione dell'installer Inno Setup (.exe).
+.PARAMETER CreateZip
+    Genera opzionalmente anche l'archivio ZIP portable secondario.
 #>
 param(
     [string]$Configuration = "Release",
@@ -27,11 +29,12 @@ param(
     [switch]$NoReadyToRun,
     [string]$OutDir = "",
     [switch]$SkipTests,
-    [switch]$NoZip
+    [switch]$NoInstaller,
+    [switch]$CreateZip
 )
 
 $ReadyToRun = -not $NoReadyToRun
-$CreateZip = -not $NoZip
+$CreateInstaller = -not $NoInstaller
 
 $ErrorActionPreference = "Stop"
 
@@ -47,7 +50,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
         $Version = $propsXml.Project.PropertyGroup.Version
     }
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        $Version = "1.7.0"
+        $Version = "2.0.0"
     }
 }
 $dotnet = "dotnet"
@@ -155,9 +158,6 @@ foreach ($lc in $langCodes) {
 $appDocs = Join-Path $appDir "Docs"
 if (Test-Path $appDocs) { Remove-Item -Recurse -Force $appDocs }
 
-# Inclusione file portabilità dentro app/
-New-Item -ItemType File -Path (Join-Path $appDir "portable.txt") -Force | Out-Null
-
 $licenseCandidate = Join-Path $repoRoot "LICENSE"
 if (Test-Path $licenseCandidate) {
     Copy-Item -Path $licenseCandidate -Destination (Join-Path $appDir "LICENSE") -Force
@@ -196,10 +196,9 @@ $uninstallerExe = Join-Path $OutDir "Uninstall.exe"
 & "$repoRoot\scripts\compile-uninstaller.ps1" -OutFile $uninstallerExe -Version $Version
 
 $readmeContent = @"
-AeroSpot v$Version (Portable Standalone)
+AeroSpot v$Version
 =====================================
 Avvio rapido: Doppio clic su 'AeroSpot.exe'
-Disinstallazione completa: Doppio clic su 'Uninstall.exe'
 Scorciatoia di ricerca: Alt + Spazio
 Anteprima QuickLook: Spazio
 Chiusura: Clic destro sull'icona nella barra di notifica -> 'Esci da AeroSpot'
@@ -237,14 +236,51 @@ $totalSizeMb = [Math]::Round($totalSize / 1MB, 2)
 Write-Host "`nPubblicazione completata con successo!" -ForegroundColor Green
 Write-Host "Dimensione totale cartella non compressa: $totalSizeMb MB ($totalSize bytes)"
 
-# 5. Generazione Archivio ZIP e Checksum SHA-256
-if ($CreateZip) {
-    Write-Host "`n[5/5] Compressione archivio ZIP di distribuzione..." -ForegroundColor Yellow
-    $distDir = Join-Path $repoRoot "release"
+# 5. Generazione Installer Inno Setup (.exe), eventuale ZIP e Checksum SHA-256
+$distDir = Join-Path $repoRoot "release"
+$shaEntries = [System.Collections.Generic.List[string]]::new()
+
+if ($CreateInstaller -or $CreateZip) {
     if (-not (Test-Path $distDir)) {
         New-Item -ItemType Directory -Force -Path $distDir | Out-Null
     }
+}
 
+if ($CreateInstaller) {
+    Write-Host "`n[5/5] Compilazione Installer Inno Setup 6..." -ForegroundColor Yellow
+    $isccCmd = Get-Command iscc -ErrorAction SilentlyContinue
+    $isccCandidates = @(
+        $(if ($isccCmd) { $isccCmd.Source } else { $null }),
+        "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+        "C:\Program Files\Inno Setup 6\ISCC.exe",
+        (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")
+    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and (Test-Path $_) }
+
+    $iscc = $isccCandidates | Select-Object -First 1
+    if (-not $iscc) {
+        Write-Error "Inno Setup 6 (ISCC.exe) non trovato! Installalo da https://jrsoftware.org/isdl.php oppure passa -NoInstaller."
+    }
+
+    $issPath = Join-Path $repoRoot "installer\AeroSpot.iss"
+    & $iscc "/DMyAppVersion=$Version" "/DSourceDir=$OutDir" "/DOutputDir=$distDir" $issPath
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Compilazione Inno Setup fallita (ExitCode: $LASTEXITCODE)!"
+    }
+
+    $setupName = "AeroSpot-Setup-v$Version-$Runtime.exe"
+    $setupPath = Join-Path $distDir $setupName
+    if (-not (Test-Path $setupPath)) {
+        Write-Error "Installer non trovato dopo compilazione: $setupPath"
+    }
+
+    $setupSizeMb = [Math]::Round((Get-Item $setupPath).Length / 1MB, 2)
+    $setupHash = (Get-FileHash -Path $setupPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $shaEntries.Add("$setupHash  $setupName")
+    Write-Host "Installer creato: $setupPath ($setupSizeMb MB)" -ForegroundColor Green
+}
+
+if ($CreateZip) {
+    Write-Host "`n[5/5] Compressione archivio ZIP portable..." -ForegroundColor Yellow
     $zipName = "AeroSpot-v$Version-$Runtime-portable.zip"
     $zipPath = Join-Path $distDir $zipName
     if (Test-Path $zipPath) {
@@ -255,15 +291,17 @@ if ($CreateZip) {
 
     $zipSize = (Get-Item $zipPath).Length
     $zipSizeMb = [Math]::Round($zipSize / 1MB, 2)
-    Write-Host "Archivio creato: $zipPath" -ForegroundColor Green
-    Write-Host "Dimensione archivio ZIP: $zipSizeMb MB ($zipSize bytes)"
+    Write-Host "Archivio creato: $zipPath ($zipSizeMb MB)" -ForegroundColor Green
 
-    # Calcolo SHA-256 (UTF-8 senza BOM)
-    $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    $shaEntry = "$hash  $zipName"
+    $zipHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $shaEntries.Add("$zipHash  $zipName")
+}
+
+if ($shaEntries.Count -gt 0) {
     $shaFile = Join-Path $distDir "SHA256SUMS.txt"
-    [System.IO.File]::WriteAllText($shaFile, ($shaEntry + [Environment]::NewLine), [System.Text.UTF8Encoding]::new($false))
-    Write-Host "Checksum generato: $shaEntry" -ForegroundColor Green
+    $shaContent = ($shaEntries -join [Environment]::NewLine) + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($shaFile, $shaContent, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Checksum generato in $shaFile" -ForegroundColor Green
 }
 
 Write-Host "`n==========================================================" -ForegroundColor Cyan

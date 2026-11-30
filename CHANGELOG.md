@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] — 2026-11-30 (Classic Zero-UAC Installer & Clean Uninstall)
+
+### Added
+- **Classic Zero-UAC Installer (`installer/AeroSpot.iss` — Inno Setup 6):**
+  - Introduced `AeroSpot-Setup-v{Version}-win-x64.exe` as the primary GitHub Releases distribution package with complete PE `VersionInfo` metadata (`CompanyName: Ritolino`, Zero-PII), LZMA2 compression, bilingual IT/EN UI, free installation folder/drive selection (`PrivilegesRequired=lowest`, `DisableDirPage=no`, `UsePreviousAppDir=yes`), optional startup/desktop tasks, and 100% clean uninstallation (`[UninstallDelete]` removing `%LOCALAPPDATA%\AeroSpot\` + all `HKCU` keys).
+  - Added automatic, non-destructive migration (`MigrateLegacyPortableData`) when installing over legacy v1.x portable folders: removes old `portable.txt`/`Uninstall.exe` and migrates `Data\settings.json`, `index.db`, and `models\` into `%LOCALAPPDATA%\AeroSpot\`.
+- **1-Click `/SILENT` Installer Auto-Updates (`UpdateService.cs`, `App.xaml.cs`):**
+  - Added `UpdateService.BuildInstallerArguments` passing `/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR="..." /AUTOUPDATE` and enforced `IsDevelopmentDirectory` protection on `.exe` installer updates.
+
+### Changed
+- **Automated CI & Build Scripts (`.github/workflows/windows-release.yml`, `scripts/build-release.ps1`, `scripts/deploy-local.ps1`):**
+  - Updated `build-release.ps1` and `windows-release.yml` to publish neutral `.NET 10` ReadyToRun binaries (no `portable.txt` embedded) and compile `AeroSpot-Setup-v{Version}-win-x64.exe` + `SHA256SUMS.txt` via Inno Setup 6 (`-NoInstaller` / `-CreateZip` optional flags).
+  - Updated `deploy-local.ps1` to preserve `unins*.exe`, `unins*.dat`, `Data\`, and `portable.txt` during rapid local deployments.
+
+---
+
 ## [1.7.0] — 2026-11-30 (Spotlight Graphite UI Redesign)
 
 ### Added

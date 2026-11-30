@@ -479,7 +479,7 @@ namespace AeroSpot.Worker
 
                             string fileName = !string.IsNullOrWhiteSpace(assetFileName)
                                 ? assetFileName
-                                : $"AeroSpot-v{latestVer}-win-x64-portable.zip";
+                                : $"AeroSpot-Setup-v{latestVer}-win-x64.exe";
 
                             string downloadedPath = await AeroSpot.Core.Services.UpdateService.DownloadUpdateAsync(
                                 downloadUrl, fileName, progress);

@@ -38,8 +38,8 @@ Start-Sleep -Milliseconds 600
 
 # 2. Compilazione se richiesta o se publish non esiste
 if (-not $SkipBuild -or -not (Test-Path $publishDir)) {
-    Write-Host "`n[2/4] Esecuzione build Release (-SkipTests)..." -ForegroundColor Yellow
-    & "$repoRoot\scripts\build-release.ps1" -SkipTests -NoZip
+    Write-Host "`n[2/4] Esecuzione build Release (-SkipTests -NoInstaller)..." -ForegroundColor Yellow
+    & "$repoRoot\scripts\build-release.ps1" -SkipTests -NoInstaller
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Compilazione fallita. Distribuzione interrotta."
     }
@@ -52,9 +52,9 @@ if (-not (Test-Path $TargetDir)) {
     New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 }
 
-# 4. Copia con robocopy /MIR escludendo categoricamente Data\
-Write-Host "`n[3/4] Copia binari e asset (preservando Data\)..." -ForegroundColor Yellow
-& robocopy $publishDir $TargetDir /MIR /XD "Data" /R:3 /W:1 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+# 4. Copia con robocopy /MIR escludendo categoricamente Data\, file uninstaller Inno Setup e portable.txt
+Write-Host "`n[3/4] Copia binari e asset (preservando Data\ e uninstaller)..." -ForegroundColor Yellow
+& robocopy $publishDir $TargetDir /MIR /XD "Data" /XF "unins*.exe" "unins*.dat" "portable.txt" /R:3 /W:1 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
 if ($LASTEXITCODE -gt 7) {
     Write-Error "Robocopy ha riscontrato un errore fatale (ExitCode: $LASTEXITCODE)."
 }

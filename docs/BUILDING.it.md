@@ -59,7 +59,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 | `-NoReadyToRun` | `$false` | Disabilita la precompilazione AOT ReadyToRun (attiva di default per eliminare i picchi JIT al primo avvio). |
 | `-OutDir` | `bin\<Configuration>\publish` | Cartella di output dei binari finali. |
 | `-SkipTests` | `$false` | Ignora l'esecuzione preventiva dei test unitari (sconsigliato). |
-| `-NoZip` | `$false` | Salta la generazione dell'archivio `.zip` portable e del file `SHA256SUMS.txt`. |
+| `-NoInstaller` | `$false` | Salta la compilazione dell'installer Inno Setup (`AeroSpot-Setup-v<ver>-win-x64.exe`). |
+| `-CreateZip` | `$false` | Genera anche l'archivio `.zip` portable opzionale oltre all'installer. |
 
 ### Deploy e Collaudo Locale su SSD (C:\Programmi_miei\AeroSpot)
 Per aggiornare rapidamente l'installazione standalone su unità SSD preservando rigorosamente il database e le impostazioni utente (`Data\`):

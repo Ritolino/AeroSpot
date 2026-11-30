@@ -330,5 +330,86 @@ namespace AeroSpot.Tests
                 try { Directory.Delete(tempRoot, recursive: true); } catch { }
             }
         }
+
+        [TestMethod]
+        public void BuildInstallerArguments_FormatsSilentAutoUpdateFlagsCorrectly()
+        {
+            string args = UpdateService.BuildInstallerArguments(@"C:\Apps\AeroSpot\");
+            Assert.AreEqual(
+                @"/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR=""C:\Apps\AeroSpot"" /AUTOUPDATE",
+                args);
+        }
+
+        [TestMethod]
+        public async Task CheckForUpdatesAsync_WhenPortableTrue_FallsBackToExeWhenNoZip()
+        {
+            string fakeJson = @"
+            {
+                ""tag_name"": ""v2.0.0"",
+                ""name"": ""AeroSpot v2.0.0"",
+                ""html_url"": ""https://github.com/Ritolino/AeroSpot/releases/tag/v2.0.0"",
+                ""body"": ""Release notes"",
+                ""assets"": [
+                    {
+                        ""name"": ""AeroSpot-Setup-v2.0.0-win-x64.exe"",
+                        ""browser_download_url"": ""https://github.com/Ritolino/AeroSpot/releases/download/v2.0.0/AeroSpot-Setup-v2.0.0-win-x64.exe"",
+                        ""size"": 82000000
+                    },
+                    {
+                        ""name"": ""SHA256SUMS.txt"",
+                        ""browser_download_url"": ""https://github.com/Ritolino/AeroSpot/releases/download/v2.0.0/SHA256SUMS.txt"",
+                        ""size"": 256
+                    }
+                ]
+            }";
+
+            using var httpClient = new HttpClient(new FakeHttpMessageHandler(fakeJson));
+            var result = await UpdateService.CheckForUpdatesAsync(
+                currentVersion: "1.7.0",
+                httpClient: httpClient,
+                isPortable: true);
+
+            Assert.IsTrue(result.IsSuccess);
+            Assert.IsTrue(result.HasUpdate);
+            Assert.AreEqual("AeroSpot-Setup-v2.0.0-win-x64.exe", result.AssetFileName);
+            Assert.IsTrue(result.IsInstaller);
+        }
+
+        [TestMethod]
+        public async Task PrepareAndApplyUpdateAsync_ExeInDevDirectory_ThrowsInvalidOperationException()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), $"aerospot_exeguard_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(tempRoot);
+            try
+            {
+                string devDir = Path.Combine(tempRoot, "DevRepo");
+                Directory.CreateDirectory(devDir);
+                File.WriteAllText(Path.Combine(devDir, "AeroSpot.sln"), "sln");
+
+                string fakeExe = Path.Combine(tempRoot, "AeroSpot-Setup-v2.0.0-win-x64.exe");
+                await File.WriteAllTextAsync(fakeExe, "stub");
+
+                bool threw = false;
+                try
+                {
+                    await UpdateService.PrepareAndApplyUpdateAsync(
+                        fakeExe,
+                        sha256SumsUrl: null,
+                        assetFileName: null,
+                        onShutdownRequested: null,
+                        installRootOverride: devDir);
+                }
+                catch (InvalidOperationException)
+                {
+                    threw = true;
+                }
+
+                Assert.IsTrue(threw, "PrepareAndApplyUpdateAsync deve bloccare l'esecuzione del Setup su una directory di sviluppo.");
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
     }
 }

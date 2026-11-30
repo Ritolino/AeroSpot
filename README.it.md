@@ -23,8 +23,7 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
 
 | Edizione | Per chi è consigliata | Caratteristiche Principali | Download |
 | :--- | :--- | :--- | :--- |
-| **🪟 Setup Unificato (.exe)** *(In arrivo)* | Utenti quotidiani e Portable | Wizard guidato con scelta tra Installazione Standard (`{localappdata}\Programs\AeroSpot`) e Modalità Portable, scelta libera della cartella, zero UAC, aggiornamenti silenziosi 1-clic | *In arrivo* |
-| **📦 Pacchetto Portable (.zip)** | Versione attuale v1.7.0 | Estrai ed esegui `AeroSpot.exe`. Dati salvati esclusivamente nella sottocartella locale `Data\` | [**Scarica AeroSpot v1.7.0 Portable (.zip)**](https://github.com/Ritolino/AeroSpot/releases/download/v1.7.0/AeroSpot-v1.7.0-win-x64-portable.zip) |
+| **🪟 Installer Windows (.exe)** | Utenti quotidiani *(v2.0.0)* | Installer classico zero-UAC con scelta libera di cartella/disco, dati utente in `%LOCALAPPDATA%\AeroSpot\`, disinstallazione pulita al 100%, aggiornamenti silenziosi 1-clic `/SILENT` e migrazione automatica non distruttiva da `v1.x` `Data\` | [**Scarica AeroSpot Setup (v2.0.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.0.0/AeroSpot-Setup-v2.0.0-win-x64.exe) |
 
 ---
 
