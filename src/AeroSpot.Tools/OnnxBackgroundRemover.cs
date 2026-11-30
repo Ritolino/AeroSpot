@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
+using AeroSpot.Core.Config;
 using AeroSpot.Core.Logging;
 using AeroSpot.Worker.Services;
 
@@ -30,9 +31,7 @@ namespace AeroSpot.Tools
         {
             if (string.IsNullOrWhiteSpace(modelPath))
             {
-                string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string modelDir = Path.Combine(localApp, "AeroSpot", "models");
-                if (!Directory.Exists(modelDir)) Directory.CreateDirectory(modelDir);
+                string modelDir = AppDataPath.GetModelsDirectory();
                 _modelPath = Path.Combine(modelDir, "rmbg-1.4.onnx");
             }
             else

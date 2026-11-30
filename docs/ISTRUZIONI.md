@@ -35,7 +35,7 @@ AeroSpot.Host.exe --cleanup
 - Puoi richiamare AeroSpot in qualsiasi momento da qualsiasi applicazione o schermata.
 
 ### Come Cercare
-1. Premi la combinazione di tasti: apparirà la barra di ricerca fluida con effetto acrilico scuro centrata nella parte superiore dello schermo.
+1. Premi la combinazione di tasti: apparirà la barra di ricerca fluida in stile grafite scuro (*Spotlight Graphite*) centrata nella parte superiore dello schermo.
 2. Digita il nome di ciò che cerchi:
    - **Applicazioni installate e di sistema** (es. *Chrome*, *Blocco note*, *Calcolatrice*, *Terminale*, *VS Code*, *Steam*, app UWP/Store come *WhatsApp* indicizzate tramite `shell:AppsFolder` e `Program Files`; i collegamenti `.lnk`/`.url` sono esclusi dai risultati per evitare duplicati)
    - **Documenti e file** (es. *relazione.docx*, *tabella.xlsx*, *progetto.py*, *foto.png*, *video.mp4*)
@@ -81,7 +81,7 @@ Facendo clic destro su qualsiasi risultato in Spotlight, dentro QuickLook o tram
 - **📑 Unisci PDF selezionati:** Selezionando due o più file `.pdf` in Esplora Risorse, li fonde istantaneamente in un unico documento preservando qualità vettoriale e testi originali.
 - **🎬 Converti in MP4 / 🎵 Estrai MP3 e WAV:** Converte video non MP4 (MKV, AVI, MOV, WMV, WEBM) in MP4 compatibile tramite FFmpeg o estrae tracce audio in MP3/WAV.
 - **✨ Rimuovi sfondo (AI):** Rimuove lo sfondo da immagini fotografiche (singole o batch multiplo) tramite modello locale Onnx/DirectML con accelerazione GPU DirectX 12 e fallback CPU. Il modello principale `RMBG-1.4` (~176 MB, con fallback `u2netp` da ~4.7 MB) viene scaricato on-demand al primo utilizzo.
-- **Pillola di notifica fluttuante intelligente:** Ogni operazione mostra una notifica Dark Acrylic ancorata nell'angolo in basso a destra del **monitor attivo corrente** (con rilevamento multi-monitor e per-monitor DPI) con avanzamento in tempo reale e pulsante "Mostra nella cartella" al termine.
+- **Pillola di notifica fluttuante intelligente:** Ogni operazione mostra una notifica in stile grafite scuro (*Spotlight Graphite*) ancorata nell'angolo in basso a destra del **monitor attivo corrente** (con rilevamento multi-monitor e per-monitor DPI) con avanzamento in tempo reale e pulsante "Mostra nella cartella" al termine.
 
 ---
 
@@ -94,7 +94,7 @@ Quando ti trovi in **Esplora risorse**, sul **Desktop** o all'interno delle fine
 4. Premi nuovamente **Spazio** (o **Esc**) per chiudere l'anteprima.
 
 ### Funzioni Interattive nell'Anteprima:
-- **Menu Contestuale con Tasto Destro:** Facendo clic destro in qualsiasi punto della finestra di QuickLook appare un menu contestuale Dark Fluent che consente di accedere a tutti i tool di conversione, azioni file e controlli finestra.
+- **Menu Contestuale con Tasto Destro:** Facendo clic destro in qualsiasi punto della finestra di QuickLook appare un menu contestuale scuro unificato (*Spotlight Graphite*) che consente di accedere a tutti i tool di conversione, azioni file e controlli finestra.
 - **Rotazione Manuale (Foto e Video):** Pulsante dedicato **⟳** nell'intestazione di QuickLook per ruotare di 90° in senso orario ad ogni clic (0° → 90° → 180° → 270°). L'anteprima adatta istantaneamente le dimensioni e le proporzioni della finestra intera, eliminando bande nere laterali o barre verticali. La rotazione è puramente visiva in tempo reale: il file originale non viene modificato né sovrascritto sul disco.
 - **Reset Universale Vista/Zoom (`R`):** Premendo il tasto **`R`** (o cliccando il pulsante `1:1` / `"↺ Reset vista"`), la vista si ripristina all'istante su modelli 3D (`.stl`/`.3mf`), immagini, PDF e PreviewHandler.
 - **Zoom con Rotella del Mouse (Immagini e PDF):** Ingrandisci o rimpicciolisci ruotando `Ctrl + Rotella` (o la rotella su immagini/3D) ancorato esattamente sul puntatore.
@@ -165,7 +165,7 @@ Il pannello impostazioni è suddiviso in tre sezioni tematiche chiare e immediat
 
 In basso a destra, accanto all'orologio di Windows:
 - **Clic sinistro (o doppio clic):** Mostra la barra di ricerca rapida Spotlight.
-- **Clic destro:** Menu contestuale nativo Win32 con:
+- **Clic destro:** Menu contestuale nativo Win32 in tema scuro (Dark Mode) con:
   - *Apri AeroSpot (`Alt + Spazio`)*
   - *Impostazioni...*
   - *Stato: Worker: Inattivo / Attivo* (voce informativa sullo stato del worker grafico in memoria)

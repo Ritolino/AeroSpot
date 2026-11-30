@@ -36,9 +36,9 @@ namespace AeroSpot.Worker
 
         private static readonly SolidColorBrush FilterSelectedBg = CreateFrozenBrush("#0284C7");
         private static readonly SolidColorBrush FilterSelectedBorder = CreateFrozenBrush("#38BDF8");
-        private static readonly SolidColorBrush FilterUnselectedBg = CreateFrozenBrush("#262C36");
-        private static readonly SolidColorBrush FilterUnselectedFg = CreateFrozenBrush("#CBD5E1");
-        private static readonly SolidColorBrush FilterUnselectedBorder = CreateFrozenBrush("#3B4252");
+        private static readonly SolidColorBrush FilterUnselectedBg = CreateFrozenBrush("#262629");
+        private static readonly SolidColorBrush FilterUnselectedFg = CreateFrozenBrush("#A1A1A6");
+        private static readonly SolidColorBrush FilterUnselectedBorder = CreateFrozenBrush("#3A3A3F");
         private static readonly Thickness FilterSelectedThickness = new Thickness(1.8);
         private static readonly Thickness FilterUnselectedThickness = new Thickness(1.0);
 
@@ -60,6 +60,7 @@ namespace AeroSpot.Worker
             ViewModel.SettingsRequested += () => SettingsRequested?.Invoke();
             this.DataContext = ViewModel;
 
+            App.EnsureSharedScrollBarResources(this.Resources);
             InitializeComponent();
 
             SearchBox.TextChanged += (s, e) =>

@@ -622,7 +622,7 @@ namespace AeroSpot.Tests
 
             // 2. Con PrioritizeExactNameMatches = false (default), l'ordine delle categorie comanda sempre tra i match sul Nome
             var appPrefix = new IndexedItem("OBS Studio", @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio.lnk", "Applicazione", @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\OBS Studio.lnk", isApp: true);
-            var folderExact = new IndexedItem("obs", @"C:\Users\gabry\obs", "Cartella", @"C:\Users\gabry\obs", isApp: false);
+            var folderExact = new IndexedItem("obs", @"C:\Users\User\obs", "Cartella", @"C:\Users\User\obs", isApp: false);
 
             var rankedDefault = SearchRanker.Rank(new[] { folderExact, appPrefix }, "obs", 10, priority, prioritizeExactMatches: false);
             Assert.AreEqual("OBS Studio", rankedDefault[0].Title, "Con PrioritizeExactNameMatches=false la categoria Applicazione deve precedere Cartella anche se la cartella si chiama esattamente 'obs'.");
@@ -631,7 +631,7 @@ namespace AeroSpot.Tests
             var rankedExactOn = SearchRanker.Rank(new[] { folderExact, appPrefix }, "obs", 10, priority, prioritizeExactMatches: true);
             Assert.AreEqual("obs", rankedExactOn[0].Title, "Con PrioritizeExactNameMatches=true il match esatto al 100% 'obs' deve andare al 1° posto.");
 
-            var folderPrefix = new IndexedItem("obs-backups", @"C:\Users\gabry\obs-backups", "Cartella", @"C:\Users\gabry\obs-backups", isApp: false);
+            var folderPrefix = new IndexedItem("obs-backups", @"C:\Users\User\obs-backups", "Cartella", @"C:\Users\User\obs-backups", isApp: false);
             var docSubstring = new IndexedItem("guida_obs_completa.pdf", @"C:\Docs\guida_obs_completa.pdf", "Documento", @"C:\Docs\guida_obs_completa.pdf", isApp: false);
             var rankedPartialWithExactFlag = SearchRanker.Rank(new[] { folderPrefix, docSubstring }, "obs", 10, priority, prioritizeExactMatches: true);
             Assert.AreEqual("guida_obs_completa.pdf", rankedPartialWithExactFlag[0].Title, "I match parziali/prefissi non devono scavalcare la gerarchia delle categorie nemmeno con PrioritizeExactNameMatches=true.");
@@ -679,8 +679,8 @@ namespace AeroSpot.Tests
         [TestMethod]
         public void PathFilter_And_SqliteIndexDatabase_ExcludeAndPurgeShortcuts()
         {
-            Assert.IsFalse(PathFilter.IsPathAllowed(@"C:\Users\gabry\Desktop\OBS Studio.lnk"), "I collegamenti .lnk non devono essere ammessi da PathFilter.");
-            Assert.IsFalse(PathFilter.IsPathAllowed(@"C:\Users\gabry\Desktop\Sito.url"), "I collegamenti .url non devono essere ammessi da PathFilter.");
+            Assert.IsFalse(PathFilter.IsPathAllowed(@"C:\Users\User\Desktop\OBS Studio.lnk"), "I collegamenti .lnk non devono essere ammessi da PathFilter.");
+            Assert.IsFalse(PathFilter.IsPathAllowed(@"C:\Users\User\Desktop\Sito.url"), "I collegamenti .url non devono essere ammessi da PathFilter.");
             Assert.IsFalse(PathFilter.IsPathAllowed(@"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\App.lnk"), "I collegamenti .lnk nel Menu Start non devono essere indicizzati.");
 
             string tempDb = Path.Combine(Path.GetTempPath(), $"AeroSpot_PurgeLnkTest_{Guid.NewGuid():N}.db");
@@ -689,7 +689,7 @@ namespace AeroSpot.Tests
                 using (var db = new SqliteIndexDatabase(tempDb))
                 {
                     db.Initialize();
-                    var valid = new IndexedItem("Documento Valido", @"C:\Users\gabry\Documents\Report.pdf", "Documento", @"C:\Users\gabry\Documents\Report.pdf", isApp: false, extension: ".pdf");
+                    var valid = new IndexedItem("Documento Valido", @"C:\Users\User\Documents\Report.pdf", "Documento", @"C:\Users\User\Documents\Report.pdf", isApp: false, extension: ".pdf");
                     db.UpsertBatch(new[] { valid });
 
                     // Inserimento diretto simulando un vecchio DB pre-aggiornamento che conteneva già un .lnk e un .url
@@ -698,8 +698,8 @@ namespace AeroSpot.Tests
                     using var cmd = conn.CreateCommand();
                     cmd.CommandText = @"
                         INSERT INTO IndexedItems (Title, FullPath, Category, Extension, ExecutionTarget, LastModifiedUtcTicks, IsApp)
-                        VALUES ('Vecchio Collegamento', 'C:\Users\gabry\Desktop\Old.lnk', 'Applicazione', '.lnk', 'C:\Users\gabry\Desktop\Old.lnk', 0, 1),
-                               ('Link Web', 'C:\Users\gabry\Desktop\Link.url', 'File', '.url', 'C:\Users\gabry\Desktop\Link.url', 0, 0);";
+                        VALUES ('Vecchio Collegamento', 'C:\Users\User\Desktop\Old.lnk', 'Applicazione', '.lnk', 'C:\Users\User\Desktop\Old.lnk', 0, 1),
+                               ('Link Web', 'C:\Users\User\Desktop\Link.url', 'File', '.url', 'C:\Users\User\Desktop\Link.url', 0, 0);";
                     cmd.ExecuteNonQuery();
                 }
 
@@ -722,6 +722,28 @@ namespace AeroSpot.Tests
                 }
                 catch { }
             }
+        }
+
+        [TestMethod]
+        public void PathFilter_IsCustomSystemDriveRootEligible_AllowsUserFoldersAndBlocksSystemOrHidden()
+        {
+            Assert.IsTrue(PathFilter.IsCustomSystemDriveRootEligible("MyApps", FileAttributes.Directory));
+            Assert.IsTrue(PathFilter.IsCustomSystemDriveRootEligible("Projects", FileAttributes.Directory));
+
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Windows", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Users", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("ProgramData", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Program Files", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Program Files (x86)", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("Recovery", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("PerfLogs", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("NVIDIA", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("$Recycle.Bin", FileAttributes.Directory));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible(".cache", FileAttributes.Directory));
+
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("SecretFolder", FileAttributes.Directory | FileAttributes.Hidden));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("SysFolder", FileAttributes.Directory | FileAttributes.System));
+            Assert.IsFalse(PathFilter.IsCustomSystemDriveRootEligible("JunctionFolder", FileAttributes.Directory | FileAttributes.ReparsePoint));
         }
     }
 }

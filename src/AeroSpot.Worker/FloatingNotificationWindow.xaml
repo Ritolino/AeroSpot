@@ -12,34 +12,16 @@
         ResizeMode="NoResize">
 
     <Window.Resources>
-        <!-- Stile pulsante compatto dark -->
-        <Style x:Key="ToastBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="#2D3748"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#3B82F6"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/AeroSpotTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Border x:Name="RootBorder"
-            Background="#181D24"
-            BorderBrush="#334155"
+            Background="{StaticResource BgPopupBrush}"
+            BorderBrush="{StaticResource BorderWindowBrush}"
             BorderThickness="1"
             CornerRadius="12"
             Padding="14,12"
@@ -72,18 +54,16 @@
                            Text=""
                            FontWeight="SemiBold"
                            FontSize="13"
-                           Foreground="#F8FAFC"
+                           Foreground="{StaticResource TextPrimaryBrush}"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
 
                 <Button Grid.Column="2"
                         Content="✕"
+                        Style="{StaticResource GhostButtonStyle}"
                         Width="20"
                         Height="20"
-                        Background="Transparent"
-                        Foreground="#94A3B8"
-                        BorderThickness="0"
-                        Cursor="Hand"
+                        Padding="0"
                         Click="BtnClose_Click"
                         FontSize="11"
                         VerticalAlignment="Center"/>
@@ -92,13 +72,12 @@
             <!-- Riga 2: Barra di avanzamento fluida -->
             <Grid Grid.Row="1" Margin="0,10,0,0" x:Name="ProgressContainer">
                 <ProgressBar x:Name="ProgressBar"
+                             Style="{StaticResource DarkProgressBarStyle}"
                              Height="4"
                              Minimum="0"
                              Maximum="100"
                              Value="0"
-                             Foreground="#3B82F6"
-                             Background="#1E293B"
-                             BorderThickness="0"/>
+                             Foreground="{StaticResource AccentBrightBrush}"/>
             </Grid>
 
             <!-- Riga 3: Dettaglio / Azione Apri cartella -->
@@ -111,14 +90,17 @@
                 <TextBlock x:Name="TxtDetail"
                            Text=""
                            FontSize="11"
-                           Foreground="#94A3B8"
+                           Foreground="{StaticResource TextSecondaryBrush}"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
 
                 <Button x:Name="BtnShowInFolder"
                         Grid.Column="1"
                         Content=""
-                        Style="{StaticResource ToastBtnStyle}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Padding="10,5"
+                        FontSize="12"
+                        Margin="8,0,0,0"
                         Visibility="Collapsed"
                         Click="BtnShowInFolder_Click"/>
             </Grid>

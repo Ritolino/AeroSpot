@@ -83,11 +83,40 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Thumb}">
-                        <Ellipse Width="12" Height="12" Fill="#FFFFFF" Stroke="#33000000" StrokeThickness="1">
-                            <Ellipse.Effect>
-                                <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.4"/>
-                            </Ellipse.Effect>
-                        </Ellipse>
+                        <Grid Width="12" Height="12" Background="Transparent">
+                            <Ellipse x:Name="ThumbDot"
+                                     Width="12" Height="12"
+                                     Fill="#FFFFFF"
+                                     Stroke="#33000000"
+                                     StrokeThickness="1"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform x:Name="ThumbScale" ScaleX="1" ScaleY="1"/>
+                                </Ellipse.RenderTransform>
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#000000" Opacity="0.4"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbDot" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.15" ScaleY="1.15"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="ThumbDot" Property="Stroke" Value="{StaticResource AccentBrightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbDot" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.22" ScaleY="1.22"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="ThumbDot" Property="Fill" Value="{StaticResource AccentBrightBrush}"/>
+                                <Setter TargetName="ThumbDot" Property="Stroke" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -106,6 +135,24 @@
             </Setter>
         </Style>
 
+        <Style x:Key="AppleSliderDecreaseRepeatButton" TargetType="{x:Type RepeatButton}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border Background="Transparent">
+                            <Border Height="4"
+                                    CornerRadius="2,0,0,2"
+                                    Background="{StaticResource AccentBrightBrush}"
+                                    VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="AppleVideoSlider" TargetType="{x:Type Slider}">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Focusable" Value="False"/>
@@ -116,7 +163,7 @@
                             <Border Height="4" CornerRadius="2" Background="#33FFFFFF" VerticalAlignment="Center"/>
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
-                                    <RepeatButton Style="{StaticResource AppleSliderRepeatButton}" Command="{x:Static Slider.DecreaseLarge}"/>
+                                    <RepeatButton Style="{StaticResource AppleSliderDecreaseRepeatButton}" Command="{x:Static Slider.DecreaseLarge}"/>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
                                     <Thumb Style="{StaticResource AppleSliderThumb}"/>
@@ -139,60 +186,6 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Thumb}">
                         <Border Background="{TemplateBinding Background}"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Stile ContextMenu Dark Fluent per QuickLook -->
-        <Style TargetType="{x:Type ContextMenu}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ContextMenu}">
-                        <Border Background="#1E232B" BorderBrush="#475569" BorderThickness="1" CornerRadius="8" Padding="5">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.6"/>
-                            </Border.Effect>
-                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="{x:Type Separator}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Separator}">
-                        <Border Height="1" Background="#334155" Margin="4,3"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="{x:Type MenuItem}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type MenuItem}">
-                        <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="4" Padding="10,6">
-                            <ContentPresenter ContentSource="Header"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="#334155"/>
-                                <Setter Property="Foreground" Value="#38BDF8"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#64748B"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -228,7 +221,7 @@
         </Border.Effect>
 
         <!-- Finestra principale AeroSpot Preview con bordo coerente per sfondi scuri e angoli arrotondati -->
-        <Border Background="#1E1E1E" BorderBrush="#475569" BorderThickness="1.2" CornerRadius="10">
+        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1.2" CornerRadius="10">
             <Grid>
                 <!-- Contenuto con angoli arrotondati e ritaglio -->
                 <Grid ClipToBounds="True">
@@ -239,7 +232,7 @@
                     </Grid.RowDefinitions>
 
                 <!-- 1. Header Bar (trascinabile con il mouse) -->
-                <Border Grid.Row="0" Background="#181818" CornerRadius="9,9,0,0" Padding="14,10" BorderBrush="#2D2D2D" BorderThickness="0,0,0,1"
+                <Border Grid.Row="0" Background="{StaticResource BgChromeBrush}" CornerRadius="9,9,0,0" Padding="14,10" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
                         MouseLeftButtonDown="Header_MouseLeftButtonDown">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -499,8 +492,8 @@
                                     </Border>
                                     <TextBlock Text="{loc:Loc Preview_Audio_Optimizing_Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Center" Margin="0,0,0,5"/>
                                     <TextBlock x:Name="VideoConversionSubtext" Text="{loc:Loc Preview_Audio_Optimizing_Default}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                                    <ProgressBar x:Name="VideoConversionProgress" Width="220" Height="4" Minimum="0" Maximum="100" Value="0"
-                                                 Foreground="#38BDF8" Background="#33FFFFFF" BorderThickness="0"/>
+                                    <ProgressBar x:Name="VideoConversionProgress" Style="{StaticResource DarkProgressBarStyle}"
+                                                 Width="220" Height="4" Minimum="0" Maximum="100" Value="0" />
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -919,7 +912,7 @@
                 </Grid>
 
                 <!-- 3. Footer Bar informativa -->
-                <Border Grid.Row="2" Background="#181818" CornerRadius="0,0,9,9" Padding="14,8" BorderBrush="#2D2D2D" BorderThickness="0,1,0,0">
+                <Border Grid.Row="2" Background="{StaticResource BgChromeBrush}" CornerRadius="0,0,9,9" Padding="14,8" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
                     <DockPanel>
                         <TextBlock x:Name="FooterDetails" FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">

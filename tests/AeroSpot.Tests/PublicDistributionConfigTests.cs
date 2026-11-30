@@ -77,14 +77,17 @@ namespace AeroSpot.Tests
             Assert.IsFalse(string.IsNullOrWhiteSpace(standardDir));
             Assert.IsTrue(Directory.Exists(standardDir));
 
-            // Verifica che le cartelle settings e db siano sotto la directory dati
+            // Verifica che le cartelle settings, db, logs e models siano sotto la directory dati
             string settings = AppDataPath.GetSettingsPath();
             string db = AppDataPath.GetDatabasePath();
             string logs = AppDataPath.GetLogsDirectory();
+            string models = AppDataPath.GetModelsDirectory();
 
             Assert.IsTrue(settings.StartsWith(standardDir, StringComparison.OrdinalIgnoreCase));
             Assert.IsTrue(db.StartsWith(standardDir, StringComparison.OrdinalIgnoreCase));
             Assert.IsTrue(logs.StartsWith(standardDir, StringComparison.OrdinalIgnoreCase));
+            Assert.IsTrue(models.StartsWith(standardDir, StringComparison.OrdinalIgnoreCase));
+            Assert.IsTrue(Directory.Exists(models));
         }
 
         [TestMethod]

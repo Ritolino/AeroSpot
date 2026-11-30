@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Threading;
 using System.Threading.Tasks;
 using AeroSpot.Core.Config;
@@ -124,10 +125,12 @@ namespace AeroSpot.Worker
         private System.Windows.Threading.DispatcherTimer? _saveCloseTimer;
         private bool _isLoadingUi;
 
+        private int _currentTabIndex;
+
         private static readonly SolidColorBrush HotkeyFocusedBorder = CreateFrozenBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
-        private static readonly SolidColorBrush HotkeyNormalBorder = CreateFrozenBrush(Color.FromRgb(0x47, 0x55, 0x69));
-        private static readonly SolidColorBrush TabActiveBrush = CreateFrozenBrush(Color.FromRgb(0x02, 0x84, 0xC7));
-        private static readonly SolidColorBrush TabInactiveTextBrush = CreateFrozenBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+        private static readonly SolidColorBrush HotkeyNormalBorder = CreateFrozenBrush(Color.FromRgb(0x3E, 0x3E, 0x44));
+        private static readonly SolidColorBrush TabActiveTextBrush = CreateFrozenBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+        private static readonly SolidColorBrush TabInactiveTextBrush = CreateFrozenBrush(Color.FromRgb(0xA1, 0xA1, 0xA6));
 
         private static SolidColorBrush CreateFrozenBrush(Color color)
         {
@@ -320,7 +323,7 @@ namespace AeroSpot.Worker
             // 8. Version Info
             var ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             string verStr = ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.0.0";
-            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "25.11.2026");
+            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "29.11.2026");
 
             // 8b. Aggiornamenti dell'applicazione (GitHub Release Checker)
             TxtCurrentAppVersion.Text = "v" + AeroSpot.Core.Services.UpdateService.CurrentVersion;
@@ -1251,31 +1254,147 @@ namespace AeroSpot.Worker
             SelectTab(2);
         }
 
+        private void TabNavGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateTabIndicatorPositionImmediate();
+        }
+
+        private void UpdateTabIndicatorPositionImmediate()
+        {
+            if (TabIndicatorTransform == null || TabNavGrid == null) return;
+
+            TabIndicatorTransform.BeginAnimation(TranslateTransform.XProperty, null);
+            double width = TabNavGrid.ActualWidth;
+            TabIndicatorTransform.X = width > 0 ? _currentTabIndex * (width / 3.0) : 0.0;
+        }
+
+        private static TranslateTransform EnsureTranslateTransform(UIElement element)
+        {
+            if (element.RenderTransform is TranslateTransform tt && !tt.IsFrozen)
+            {
+                return tt;
+            }
+
+            var created = new TranslateTransform();
+            element.RenderTransform = created;
+            return created;
+        }
+
+        private static void ResetPanelVisualState(UIElement? panel)
+        {
+            if (panel == null) return;
+
+            panel.BeginAnimation(UIElement.OpacityProperty, null);
+            panel.Opacity = 1.0;
+
+            var tt = EnsureTranslateTransform(panel);
+            tt.BeginAnimation(TranslateTransform.XProperty, null);
+            tt.X = 0.0;
+        }
+
         public void SelectTab(int tabIndex)
         {
-            if (GeneralSettingsPanel != null) GeneralSettingsPanel.Visibility = tabIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (QuickLookSettingsPanel != null) QuickLookSettingsPanel.Visibility = tabIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
-            if (SpotSettingsPanel != null) SpotSettingsPanel.Visibility = tabIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
+            tabIndex = Math.Clamp(tabIndex, 0, 2);
+            int previousTabIndex = _currentTabIndex;
+            _currentTabIndex = tabIndex;
 
-            var inactiveBrush = Brushes.Transparent;
-            var activeText = Brushes.White;
+            ScrollViewer? activePanel = tabIndex switch
+            {
+                1 => QuickLookSettingsPanel,
+                2 => SpotSettingsPanel,
+                _ => GeneralSettingsPanel
+            };
 
+            bool wasActiveAlreadyVisible = activePanel != null && activePanel.Visibility == Visibility.Visible;
+
+            // Update panel Visibility immediately; collapse and reset outgoing panels so rapid switching never leaves stuck opacity/offset.
+            ScrollViewer?[] panels = { GeneralSettingsPanel, QuickLookSettingsPanel, SpotSettingsPanel };
+            foreach (var panel in panels)
+            {
+                if (panel == null) continue;
+
+                if (panel == activePanel)
+                {
+                    panel.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    panel.Visibility = Visibility.Collapsed;
+                    ResetPanelVisualState(panel);
+                }
+            }
+
+            // Update tab button Foregrounds immediately (TabActiveIndicator handles active pill background).
             if (TabBtnGeneral != null)
             {
-                TabBtnGeneral.Background = tabIndex == 0 ? TabActiveBrush : inactiveBrush;
-                TabBtnGeneral.Foreground = tabIndex == 0 ? activeText : TabInactiveTextBrush;
+                TabBtnGeneral.Foreground = tabIndex == 0 ? TabActiveTextBrush : TabInactiveTextBrush;
             }
-
             if (TabBtnQuickLook != null)
             {
-                TabBtnQuickLook.Background = tabIndex == 1 ? TabActiveBrush : inactiveBrush;
-                TabBtnQuickLook.Foreground = tabIndex == 1 ? activeText : TabInactiveTextBrush;
+                TabBtnQuickLook.Foreground = tabIndex == 1 ? TabActiveTextBrush : TabInactiveTextBrush;
             }
-
             if (TabBtnSpot != null)
             {
-                TabBtnSpot.Background = tabIndex == 2 ? TabActiveBrush : inactiveBrush;
-                TabBtnSpot.Foreground = tabIndex == 2 ? activeText : TabInactiveTextBrush;
+                TabBtnSpot.Foreground = tabIndex == 2 ? TabActiveTextBrush : TabInactiveTextBrush;
+            }
+
+            double gridWidth = TabNavGrid?.ActualWidth ?? 0.0;
+            double targetIndicatorX = gridWidth > 0 ? tabIndex * (gridWidth / 3.0) : 0.0;
+
+            if (!IsLoaded || TabNavGrid == null || gridWidth <= 0)
+            {
+                if (TabIndicatorTransform != null)
+                {
+                    TabIndicatorTransform.BeginAnimation(TranslateTransform.XProperty, null);
+                    TabIndicatorTransform.X = targetIndicatorX;
+                }
+                ResetPanelVisualState(activePanel);
+                return;
+            }
+
+            if (TabIndicatorTransform != null)
+            {
+                var indicatorAnim = new DoubleAnimation
+                {
+                    To = targetIndicatorX,
+                    Duration = new Duration(TimeSpan.FromMilliseconds(220)),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                TabIndicatorTransform.BeginAnimation(TranslateTransform.XProperty, indicatorAnim);
+            }
+
+            if (activePanel != null)
+            {
+                if (tabIndex == previousTabIndex && wasActiveAlreadyVisible)
+                {
+                    ResetPanelVisualState(activePanel);
+                    return;
+                }
+
+                double slideFrom = tabIndex == previousTabIndex
+                    ? 0.0
+                    : (tabIndex > previousTabIndex ? 18.0 : -18.0);
+
+                var panelTransform = EnsureTranslateTransform(activePanel);
+                panelTransform.BeginAnimation(TranslateTransform.XProperty, null);
+                panelTransform.X = slideFrom;
+
+                if (slideFrom != 0.0)
+                {
+                    var slideAnim = new DoubleAnimation(slideFrom, 0.0, new Duration(TimeSpan.FromMilliseconds(220)))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    panelTransform.BeginAnimation(TranslateTransform.XProperty, slideAnim);
+                }
+
+                activePanel.BeginAnimation(UIElement.OpacityProperty, null);
+                activePanel.Opacity = 0.0;
+                var fadeAnim = new DoubleAnimation(0.0, 1.0, new Duration(TimeSpan.FromMilliseconds(180)))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                activePanel.BeginAnimation(UIElement.OpacityProperty, fadeAnim);
             }
         }
 

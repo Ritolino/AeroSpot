@@ -8,6 +8,8 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWPF>true</UseWPF>
+    <AssemblyTitle>AeroSpot Core</AssemblyTitle>
+    <Description>AeroSpot Core Engine</Description>
   </PropertyGroup>
 
   <ItemGroup>

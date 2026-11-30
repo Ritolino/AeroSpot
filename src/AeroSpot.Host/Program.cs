@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using AeroSpot.Core.Config;
 using AeroSpot.Core.Logging;
+using AeroSpot.Core.Native;
 using AeroSpot.Host.Native;
 using AeroSpot.Host.Services;
 
@@ -59,6 +60,8 @@ namespace AeroSpot.Host
                 {
                     AeroSpot.Core.Native.ShellContextMenuIntegration.Register(AppDomain.CurrentDomain.BaseDirectory, config.Language);
                 }
+
+                Win32.EnableNativeDarkMenus();
 
                 using var workerManager = new WorkerManager(config);
                 using var hostWindow = new HostWindow(config, workerManager);

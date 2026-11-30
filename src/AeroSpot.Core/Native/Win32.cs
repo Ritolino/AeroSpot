@@ -520,5 +520,34 @@ namespace AeroSpot.Core.Native
             SIIGBF_THUMBNAILONLY = 0x08,
             SIIGBF_INCACHEONLY = 0x10,
         }
+
+        // --- Native Dark Mode Menus (uxtheme.dll, Windows 10 1903+) ---
+        public enum PreferredAppMode
+        {
+            Default = 0,
+            AllowDark = 1,
+            ForceDark = 2,
+            ForceLight = 3,
+            Max = 4
+        }
+
+        [DllImport("uxtheme.dll", EntryPoint = "#135")]
+        public static extern PreferredAppMode SetPreferredAppMode(PreferredAppMode preferredAppMode);
+
+        [DllImport("uxtheme.dll", EntryPoint = "#136")]
+        public static extern void FlushMenuThemes();
+
+        public static void EnableNativeDarkMenus()
+        {
+            try
+            {
+                SetPreferredAppMode(PreferredAppMode.AllowDark);
+                FlushMenuThemes();
+            }
+            catch
+            {
+                // Silent fallback on Windows builds prior to 1903 or where uxtheme ordinals are unavailable
+            }
+        }
     }
 }

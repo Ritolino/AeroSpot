@@ -19,19 +19,49 @@ namespace AeroSpot.Worker
         public static MainWindow? MainLauncherWindow => (Current as App)?._mainWindow;
 
         /// <summary>
-        /// Garantisce la disponibilità della risorsa SlimDarkScrollBar quando una finestra viene istanziata
-        /// in contesti isolati (es. unit test senza App.xaml caricato).
+        /// Garantisce la disponibilità delle risorse condivise (AeroSpotTheme / SlimDarkScrollBar)
+        /// quando una finestra viene istanziata in contesti isolati (es. unit test senza App.xaml caricato).
         /// </summary>
         internal static void EnsureSharedScrollBarResources(ResourceDictionary targetResources)
         {
-            if (Current?.Resources.Contains("SlimDarkScrollBar") == true)
+            ArgumentNullException.ThrowIfNull(targetResources);
+
+            if (Current?.Resources.Contains("SlimDarkScrollBar") == true &&
+                Current.Resources.Contains("BgWindowBrush"))
             {
                 return;
             }
 
-            if (!targetResources.Contains("SlimDarkScrollBar"))
+            if (targetResources.Contains("SlimDarkScrollBar") &&
+                targetResources.Contains("BgWindowBrush"))
             {
-                targetResources["SlimDarkScrollBar"] = new Style(typeof(System.Windows.Controls.Primitives.ScrollBar));
+                return;
+            }
+
+            try
+            {
+                string assemblyName = typeof(App).Assembly.GetName().Name ?? "AeroSpot.Worker";
+                var themeUri = new Uri(
+                    $"pack://application:,,,/{assemblyName};component/Themes/AeroSpotTheme.xaml",
+                    UriKind.Absolute);
+
+                foreach (var existing in targetResources.MergedDictionaries)
+                {
+                    if (existing.Source != null &&
+                        string.Equals(existing.Source.OriginalString, themeUri.OriginalString, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
+                }
+
+                targetResources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
+            }
+            catch
+            {
+                if (!targetResources.Contains("SlimDarkScrollBar"))
+                {
+                    targetResources["SlimDarkScrollBar"] = new Style(typeof(System.Windows.Controls.Primitives.ScrollBar));
+                }
             }
         }
 
@@ -574,53 +604,5 @@ namespace AeroSpot.Worker
             catch { }
             base.OnExit(e);
         }
-    }
-
-    /// <summary>
-    /// Converte ViewportSize per WPF Track in modo da garantire una dimensione minima reale del Thumb
-    /// (WPF Track ignora Thumb.MinHeight/MinWidth e usa solo ~8px di sistema, tagliando il Thumb con LayoutClip).
-    /// </summary>
-    public sealed class MinThumbViewportConverter : System.Windows.Data.IMultiValueConverter
-    {
-        public double MinThumbLength { get; set; } = 44.0;
-
-        public object Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture)
-        {
-            if (values == null || values.Length < 6)
-            {
-                return double.NaN;
-            }
-
-            if (values[0] is not double viewportSize ||
-                values[1] is not double maximum ||
-                values[2] is not double minimum ||
-                values[3] is not double actualHeight ||
-                values[4] is not double actualWidth ||
-                values[5] is not Orientation orientation)
-            {
-                return double.NaN;
-            }
-
-            if (double.IsNaN(viewportSize) || double.IsInfinity(viewportSize) || viewportSize <= 0)
-            {
-                return viewportSize;
-            }
-
-            double range = maximum - minimum;
-            double trackLength = orientation == Orientation.Vertical ? actualHeight : actualWidth;
-            double minLen = MinThumbLength;
-
-            if (range <= 0 || trackLength <= minLen)
-            {
-                return viewportSize;
-            }
-
-            // Formula esatta inversa di WPF Track: thumbLength = trackLength * V / (range + V)
-            double minViewport = (minLen * range) / (trackLength - minLen);
-            return Math.Max(viewportSize, minViewport);
-        }
-
-        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture)
-            => throw new NotSupportedException();
     }
 }

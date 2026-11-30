@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("AeroSpot Launcher")]
 [assembly: AssemblyCompany("Ritolino")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Ritolino")]
-[assembly: AssemblyVersion("1.6.2.0")]
-[assembly: AssemblyFileVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 internal static class Program
 {

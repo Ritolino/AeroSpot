@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:AeroSpot.Worker"
         xmlns:loc="clr-namespace:AeroSpot.Worker.Localization"
         Title="{loc:Loc Settings_Title}"
-        Width="680" Height="730"
+        Width="708" Height="758"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="True" Topmost="True"
@@ -14,1162 +14,898 @@
         <!-- Converters -->
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
-
-        <!-- Stile unificato Tasto Info 'i' Vettoriale Blu (P1, P3: perfettamente centrato otticamente e geometricamente) -->
-        <Style x:Key="InfoCircleButtonStyle" TargetType="{x:Type Button}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="Background" Value="#1E293B"/>
-            <Setter Property="Foreground" Value="#38BDF8"/>
-            <Setter Property="BorderBrush" Value="#0284C7"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
-                            <!-- Lettera 'i' disegnata vettorialmente: centrata al millesimo di pixel, immune a baseline di font o DPI -->
-                            <Path x:Name="Glyph" Width="9" Height="9" Stretch="Uniform" Fill="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="M 4.5,1.5 C 5.3,1.5 6,2.2 6,3 C 6,3.8 5.3,4.5 4.5,4.5 C 3.7,4.5 3,3.8 3,3 C 3,2.2 3.7,1.5 4.5,1.5 Z M 3.5,6 L 5.5,6 L 5.5,12 L 3.5,12 Z"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0284C7"/>
-                                <Setter TargetName="Glyph" Property="Fill" Value="#FFFFFF"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0369A1"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Stile ComboBox Dark con Popup Scuro e Testo ad Alto Contrasto -->
-        <ControlTemplate x:Key="ComboBoxToggleButtonTemplate" TargetType="{x:Type ToggleButton}">
-            <Border x:Name="TemplateRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                <Border x:Name="SplitBorder" Width="26" HorizontalAlignment="Right" Margin="0">
-                    <Path x:Name="Arrow" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="#94A3B8" Data="M 0 0 L 5 5 L 10 0 Z"/>
-                </Border>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="#38BDF8"/>
-                    <Setter TargetName="Arrow" Property="Fill" Value="#FFFFFF"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <Style TargetType="{x:Type ComboBoxItem}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="Background" Value="#1E232B"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
-                        <Border x:Name="Bd" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderThickness="0" CornerRadius="4" Margin="2,1">
-                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2D3748"/>
-                                <Setter Property="Foreground" Value="#38BDF8"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0284C7"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="DarkComboBoxStyle" TargetType="{x:Type ComboBox}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="Background" Value="#1E232B"/>
-            <Setter Property="BorderBrush" Value="#475569"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ComboBox}">
-                        <Grid x:Name="MainGrid">
-                            <ToggleButton x:Name="ToggleButton" 
-                                          Template="{StaticResource ComboBoxToggleButtonTemplate}" 
-                                          Background="{TemplateBinding Background}" 
-                                          BorderBrush="{TemplateBinding BorderBrush}" 
-                                          BorderThickness="{TemplateBinding BorderThickness}" 
-                                          Focusable="False" 
-                                          IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" 
-                                          ClickMode="Press"/>
-                            <ContentPresenter x:Name="ContentSite" 
-                                              IsHitTestVisible="False" 
-                                              Content="{TemplateBinding SelectionBoxItem}" 
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
-                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" 
-                                              Margin="12,3,28,3" 
-                                              VerticalAlignment="Center" 
-                                              HorizontalAlignment="Left"/>
-                            <Popup x:Name="PART_Popup" 
-                                   AllowsTransparency="True" 
-                                   IsOpen="{TemplateBinding IsDropDownOpen}" 
-                                   Placement="Bottom" 
-                                   PopupAnimation="Slide" 
-                                   Focusable="False">
-                                <Grid x:Name="DropDown" 
-                                      SnapsToDevicePixels="True" 
-                                      MinWidth="{TemplateBinding ActualWidth}" 
-                                      MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <Border x:Name="DropDownBorder" 
-                                            Background="#16191E" 
-                                            BorderBrush="#475569" 
-                                            BorderThickness="1" 
-                                            CornerRadius="6" 
-                                            Margin="0,4,0,0" 
-                                            Padding="4">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="12" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.5"/>
-                                        </Border.Effect>
-                                        <ScrollViewer SnapsToDevicePixels="True">
-                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
-                                        </ScrollViewer>
-                                    </Border>
-                                </Grid>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
     </Window.Resources>
 
-    <Border Background="#16191E" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="24">
+    <!-- Ombra esterna sagomata (14px per lato, coordinata con Spotlight e QuickLook) -->
+    <Border Margin="14" CornerRadius="12">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="30" ShadowDepth="8" Direction="270" Color="#000000" Opacity="0.6"/>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.42"/>
         </Border.Effect>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1.2" CornerRadius="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <!-- Header -->
-            <Grid Grid.Row="0" Margin="0,0,0,16" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <!-- Header (trascinabile su tutta l'area superiore fino al sottotitolo, compresi i margini vuoti) -->
+                <Border Grid.Row="0" Background="Transparent" Padding="24,22,24,16" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                <!-- Mini Logo -->
-                <Canvas Grid.Column="0" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center">
-                    <Path Data="M 4,4 L 26,4 L 4,26 Z M 6,6 L 6,20 L 20,6 Z" Fill="#38BDF8" />
-                    <Path Data="M 32,32 L 10,32 L 32,10 Z M 28,28 L 28,14 L 14,28 Z" Fill="#F8FAFC" />
-                </Canvas>
+                        <!-- Mini Logo -->
+                        <Canvas Grid.Column="0" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center">
+                            <Path Data="M 4,4 L 26,4 L 4,26 Z M 6,6 L 6,20 L 20,6 Z" Fill="{StaticResource AccentBrightBrush}" />
+                            <Path Data="M 32,32 L 10,32 L 32,10 Z M 28,28 L 28,14 L 14,28 Z" Fill="{StaticResource TextPrimaryBrush}" />
+                        </Canvas>
 
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Loc Settings_Title}" Foreground="#F8FAFC" FontSize="19" FontWeight="Bold"/>
-                    <TextBlock Text="{loc:Loc Settings_Subtitle}" Foreground="#CBD5E1" FontSize="12.5" Margin="0,3,0,0"/>
-                </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="19" FontWeight="Bold"/>
+                            <TextBlock Text="{loc:Loc Settings_Subtitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,3,0,0"/>
+                        </StackPanel>
 
-                <!-- Close Button -->
-                <Button Grid.Column="2" x:Name="BtnClose" Width="32" Height="32" Background="Transparent" BorderThickness="0"
-                        Foreground="#CBD5E1" FontSize="16" Content="✕" Cursor="Hand" Click="BtnClose_Click"
-                        VerticalAlignment="Top">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#334155"/>
-                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </Grid>
+                        <!-- Close Button -->
+                        <Button Grid.Column="2" x:Name="BtnClose" Style="{StaticResource GhostButtonStyle}"
+                                Width="32" Height="32" Padding="0" FontSize="15" Content="✕"
+                                Click="BtnClose_Click" VerticalAlignment="Top"/>
+                    </Grid>
+                </Border>
 
-            <!-- Navigation Tabs (Generali / QuickLook / Spot) -->
-            <Border Grid.Row="1" Margin="0,0,0,16" Background="#1E232B" CornerRadius="8" Padding="3" BorderBrush="#334155" BorderThickness="1">
-                <Grid>
+                <!-- Navigation Tabs (Generali / QuickLook / Spot) -->
+                <Border Grid.Row="1" Margin="24,0,24,6" Background="{StaticResource BgDeepBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="3">
+                <Grid x:Name="TabNavGrid" SizeChanged="TabNavGrid_SizeChanged">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    
-                    <Button x:Name="TabBtnGeneral" Grid.Column="0" Content="{loc:Loc Settings_Tab_General}"
-                            Height="34" FontSize="13" FontWeight="SemiBold" Cursor="Hand" Click="TabBtnGeneral_Click">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#0284C7"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
 
-                    <Button x:Name="TabBtnQuickLook" Grid.Column="1" Content="{loc:Loc Settings_Tab_QuickLook}"
-                            Height="34" FontSize="13" FontWeight="SemiBold" Cursor="Hand" Click="TabBtnQuickLook_Click">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="#94A3B8"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                    <Border x:Name="TabActiveIndicator"
+                            Grid.Column="0"
+                            Background="{StaticResource AccentBrush}"
+                            CornerRadius="6"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="TabIndicatorTransform" X="0" />
+                        </Border.RenderTransform>
+                    </Border>
 
-                    <Button x:Name="TabBtnSpot" Grid.Column="2" Content="{loc:Loc Settings_Tab_Spot}"
-                            Height="34" FontSize="13" FontWeight="SemiBold" Cursor="Hand" Click="TabBtnSpot_Click">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="#94A3B8"/>
-                                <Setter Property="BorderThickness" Value="0"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                    <Button x:Name="TabBtnGeneral" Grid.Column="0" Style="{StaticResource GhostButtonStyle}"
+                            Background="Transparent" Foreground="#FFFFFF"
+                            Content="{loc:Loc Settings_Tab_General}"
+                            Height="34" Padding="0" FontSize="13" FontWeight="SemiBold"
+                            Click="TabBtnGeneral_Click"/>
+
+                    <Button x:Name="TabBtnQuickLook" Grid.Column="1" Style="{StaticResource GhostButtonStyle}"
+                            Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
+                            Content="{loc:Loc Settings_Tab_QuickLook}"
+                            Height="34" Padding="0" FontSize="13" FontWeight="SemiBold"
+                            Click="TabBtnQuickLook_Click"/>
+
+                    <Button x:Name="TabBtnSpot" Grid.Column="2" Style="{StaticResource GhostButtonStyle}"
+                            Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
+                            Content="{loc:Loc Settings_Tab_Spot}"
+                            Height="34" Padding="0" FontSize="13" FontWeight="SemiBold"
+                            Click="TabBtnSpot_Click"/>
                 </Grid>
             </Border>
-            <!-- 1. Pannello Impostazioni GENERALI -->
-            <ScrollViewer Grid.Row="2" x:Name="GeneralSettingsPanel" VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">
-                <ScrollViewer.Resources>
-                    <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
-                </ScrollViewer.Resources>
-                <StackPanel>
-                    <!-- 0. Lingua dell'interfaccia (Language) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_Language_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_Language_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10"/>
 
-                            <ComboBox x:Name="CmbLanguage" Style="{StaticResource DarkComboBoxStyle}" Width="280" HorizontalAlignment="Left" SelectionChanged="CmbLanguage_SelectionChanged">
-                                <ComboBoxItem x:Name="CmbItemAuto" Tag="auto" Content="{loc:Loc Settings_Language_Auto}"/>
-                                <ComboBoxItem x:Name="CmbItemEn" Tag="en" Content="{loc:Loc Settings_Language_En}"/>
-                                <ComboBoxItem x:Name="CmbItemIt" Tag="it" Content="{loc:Loc Settings_Language_It}"/>
-                            </ComboBox>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 1. Tasti di scelta rapida -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,10">
+            <!-- Animated Panel Viewport -->
+            <Grid Grid.Row="2" Margin="24,0,24,0" ClipToBounds="True">
+                <!-- 1. Pannello Impostazioni GENERALI -->
+                <ScrollViewer x:Name="GeneralSettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <ScrollViewer.RenderTransform>
+                        <TranslateTransform X="0" Y="0" />
+                    </ScrollViewer.RenderTransform>
+                    <StackPanel Margin="0,10,0,18">
+                        <!-- 0. Lingua dell'interfaccia (Language) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <!-- Tasto Info 'i' Blu interattivo per la scelta rapida -->
-                                <Button Grid.Column="0" x:Name="BtnToggleShortcutsInfo"
-                                        Style="{StaticResource InfoCircleButtonStyle}"
-                                        ToolTip="{loc:Loc Settings_Shortcuts_Info_Tooltip}"
-                                        Click="BtnToggleShortcutsInfo_Click"/>
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_Shortcuts_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <!-- SCHEDA INFORMATIVA Tasti Scelta Rapida (interattiva, nascosta di default) -->
-                            <Border x:Name="BorderShortcutsInfo" Visibility="Collapsed" Background="#0F172A" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#0284C7" BorderThickness="1">
-                                <TextBlock Text="{loc:Loc Settings_Shortcuts_Info}"
-                                           Foreground="#CBD5E1" FontSize="12" TextWrapping="Wrap"/>
-                            </Border>
-
-                            <!-- Spotlight Hotkey -->
-                            <Grid Margin="0,4,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="220"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                    <TextBlock Text="{loc:Loc Settings_Spotlight_Shortcut}" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Loc Settings_Spotlight_Shortcut_Hint}" Foreground="#CBD5E1" FontSize="12" Margin="0,2,0,0"/>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <TextBlock Text="{loc:Loc Settings_Language_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Loc Settings_Language_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Border Grid.Column="1" Background="#0F172A" BorderBrush="#475569" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="SpotlightBorder_Click">
-                                    <TextBox x:Name="TxtSpotlightHotkey" Background="Transparent" Foreground="#38BDF8" BorderThickness="0"
-                                             FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                             IsReadOnly="True" Cursor="Hand" Text=""
-                                             GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
-                                             PreviewKeyDown="SpotlightHotkey_PreviewKeyDown" />
-                                </Border>
-                            </Grid>
 
-                            <!-- QuickLook Hotkey -->
-                            <Grid Margin="0,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="220"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                    <TextBlock Text="{loc:Loc Settings_QuickLook_Shortcut}" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Loc Settings_QuickLook_Shortcut_Hint}" Foreground="#CBD5E1" FontSize="12" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="#0F172A" BorderBrush="#475569" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="QuickLookBorder_Click">
-                                    <TextBox x:Name="TxtQuickLookHotkey" Background="Transparent" Foreground="#38BDF8" BorderThickness="0"
-                                             FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                             IsReadOnly="True" Cursor="Hand" Text=""
-                                             GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
-                                             PreviewKeyDown="QuickLookHotkey_PreviewKeyDown" />
-                                </Border>
-                            </Grid>
-
-                            <!-- Delete Hotkey in Spotlight -->
-                            <Grid Margin="0,8,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="220"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                    <TextBlock Text="{loc:Loc Settings_Delete_Shortcut}" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Loc Settings_Delete_Shortcut_Hint}" Foreground="#CBD5E1" FontSize="12" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="#0F172A" BorderBrush="#475569" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="DeleteBorder_Click">
-                                    <TextBox x:Name="TxtDeleteHotkey" Background="Transparent" Foreground="#38BDF8" BorderThickness="0"
-                                             FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                             IsReadOnly="True" Cursor="Hand" Text=""
-                                             GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
-                                             PreviewKeyDown="DeleteHotkey_PreviewKeyDown" />
-                                </Border>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 4. Sistema e Prestazioni (Avvio & Risparmio Memoria) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" x:Name="BtnToggleSystemInfo"
-                                        Style="{StaticResource InfoCircleButtonStyle}"
-                                        ToolTip="{loc:Loc Settings_System_Info_Tooltip}"
-                                        Click="BtnToggleSystemInfo_Click"/>
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_System_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <!-- Scheda informativa Sistema e Prestazioni (interattiva, nascosta di default) -->
-                            <Border x:Name="BorderSystemInfo" Visibility="Collapsed" Background="#0F172A" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#0284C7" BorderThickness="1">
-                                <TextBlock Text="{loc:Loc Settings_System_Desc}"
-                                           Foreground="#CBD5E1" FontSize="12" TextWrapping="Wrap"/>
-                            </Border>
-
-                            <CheckBox x:Name="ChkStartWithWindows" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold" Margin="0,4" Cursor="Hand">
-                                <TextBlock Text="{loc:Loc Settings_Startup_Enable}" TextWrapping="Wrap"/>
-                            </CheckBox>
-
-                            <Border Height="1" Background="#334155" Margin="0,10"/>
-
-                            <CheckBox x:Name="ChkKeepWorkerWarm" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold" Margin="0,4" Cursor="Hand">
-                                <TextBlock Text="{loc:Loc Settings_Performance_KeepWarm}" TextWrapping="Wrap"/>
-                            </CheckBox>
-
-                            <Grid Margin="0,6,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc Settings_Performance_Timeout}" Foreground="#F8FAFC" FontSize="12.5" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" x:Name="TxtTimeoutSeconds" Height="30" Background="#0F172A" Foreground="#FFFFFF"
-                                         BorderBrush="#475569" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Text="30" FontSize="13"/>
-                            </Grid>
-
-                            <Border Height="1" Background="#334155" Margin="0,10"/>
-
-                            <CheckBox x:Name="ChkOpenFolderAfterConversion" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold" Margin="0,4" Cursor="Hand">
-                                <TextBlock Text="{loc:Loc Settings_Conversion_OpenFolder}" TextWrapping="Wrap"/>
-                            </CheckBox>
-
-                            <CheckBox x:Name="ChkIntegrateWindowsContextMenu" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold" Margin="0,4" Cursor="Hand">
-                                <TextBlock Text="{loc:Loc Settings_Shell_ContextMenu}" TextWrapping="Wrap"/>
-                            </CheckBox>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 6. Cartella Dati e Archiviazione (Portable / Standard) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_DataDir_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
-                            <TextBlock Text="{loc:Loc Settings_DataDir_Desc}"
-                                       Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
-
-                            <!-- Riga 1: Percorso cartella dati + Tasto Apri cartella -->
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox x:Name="TxtDataDirectoryPath" Height="34" Background="#0F172A" Foreground="#F8FAFC"
-                                         BorderBrush="#475569" Padding="10,0" FontSize="12.5" IsReadOnly="True" VerticalContentAlignment="Center"/>
-                                <Button Grid.Column="1" x:Name="BtnOpenDataDir" Content="{loc:Loc Settings_DataDir_Btn_Open}" Margin="12,0,0,0" Height="34" MinWidth="150" Padding="14,0"
-                                        Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnOpenDataDir_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#475569"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
-
-                            <!-- Informazioni cartella e spazio indice -->
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" x:Name="TxtDataModeInfo" Text="{loc:Loc Settings_DataDir_Mode_Standard}" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" x:Name="TxtIndexDiskUsage" Text="" Foreground="#38BDF8" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                        </StackPanel>
-                    </Border>
-                    <!-- 7. Aggiornamenti dell'applicazione (GitHub Release Checker & Auto-Updater) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc Settings_Updates_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtCurrentAppVersion" Grid.Column="1" Text="" Foreground="#64748B" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="{loc:Loc Settings_Updates_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
-
-                            <!-- Frequenza controllo automatico + Tasto Verifica Aggiornamenti -->
-                            <TextBlock Text="{loc:Loc Settings_Updates_Freq_Label}" Foreground="#F8FAFC" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" x:Name="CmbUpdateFrequency" Style="{StaticResource DarkComboBoxStyle}" Height="34" VerticalContentAlignment="Center">
-                                    <ComboBoxItem x:Name="CmbItemFreqStartup" Tag="Startup" Content="{loc:Loc Settings_Updates_Freq_Startup}"/>
-                                    <ComboBoxItem x:Name="CmbItemFreqDaily" Tag="Daily" Content="{loc:Loc Settings_Updates_Freq_Daily}"/>
-                                    <ComboBoxItem x:Name="CmbItemFreqWeekly" Tag="Weekly" Content="{loc:Loc Settings_Updates_Freq_Weekly}"/>
-                                    <ComboBoxItem x:Name="CmbItemFreqMonthly" Tag="Monthly" Content="{loc:Loc Settings_Updates_Freq_Monthly}"/>
-                                    <ComboBoxItem x:Name="CmbItemFreqManual" Tag="Manual" Content="{loc:Loc Settings_Updates_Freq_Manual}"/>
+                                <ComboBox Grid.Column="1" x:Name="CmbLanguage" Style="{StaticResource DarkComboBoxStyle}" Width="240" Height="34" VerticalAlignment="Center" SelectionChanged="CmbLanguage_SelectionChanged">
+                                    <ComboBoxItem x:Name="CmbItemAuto" Tag="auto" Content="{loc:Loc Settings_Language_Auto}"/>
+                                    <ComboBoxItem x:Name="CmbItemEn" Tag="en" Content="{loc:Loc Settings_Language_En}"/>
+                                    <ComboBoxItem x:Name="CmbItemIt" Tag="it" Content="{loc:Loc Settings_Language_It}"/>
                                 </ComboBox>
-                                <Button Grid.Column="1" x:Name="BtnCheckUpdates" Content="{loc:Loc Settings_Updates_Btn_Check}"
-                                        Margin="12,0,0,0" Height="34" MinWidth="150" Padding="14,0" Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold"
-                                        BorderThickness="0" Cursor="Hand" Click="BtnCheckUpdates_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#475569"/>
-                                                            </Trigger>
-                                                            <Trigger Property="IsEnabled" Value="False">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#1E232B"/>
-                                                                <Setter Property="Foreground" Value="#64748B"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
                             </Grid>
+                        </Border>
 
-                            <!-- Informazioni Ultima Verifica & Link note -->
-                            <Grid Margin="0,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" x:Name="TxtLastCheckedTime" Text="{loc:Loc Settings_Updates_NeverChecked}" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center"/>
-                                <Button Grid.Column="1" x:Name="BtnViewReleaseNotes" Content="{loc:Loc Settings_Updates_Btn_Notes}"
-                                        Visibility="Collapsed" Height="28" Padding="10,0"
-                                        Background="#334155" Foreground="#CBD5E1" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand"
-                                        Click="BtnViewReleaseNotes_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#475569"/>
-                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+                        <!-- 1. Tasti di scelta rapida -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Shortcuts_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <!-- Tasto Info 'i' Blu interattivo a destra del titolo -->
+                                    <Button Grid.Column="1" x:Name="BtnToggleShortcutsInfo"
+                                            Style="{StaticResource InfoCircleButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            ToolTip="{loc:Loc Settings_Shortcuts_Info_Tooltip}"
+                                            Click="BtnToggleShortcutsInfo_Click"/>
+                                </Grid>
 
-                            <!-- Testo Stato Verifica / Download -->
-                            <TextBlock x:Name="TxtUpdateStatus" Text="" Foreground="#38BDF8" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                <!-- SCHEDA INFORMATIVA Tasti Scelta Rapida (interattiva, nascosta di default) -->
+                                <Border x:Name="BorderShortcutsInfo" Visibility="Collapsed" Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <TextBlock Grid.Column="1" Text="{loc:Loc Settings_Shortcuts_Info}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,10" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
 
-                            <!-- Barra di avanzamento per download / ricerca -->
-                            <ProgressBar x:Name="PbUpdateDownload" Height="6" Background="#0F172A" Foreground="#38BDF8" BorderThickness="0" Margin="0,8,0,0" Visibility="Collapsed"/>
+                                <!-- Spotlight Hotkey -->
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="220"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{loc:Loc Settings_Spotlight_Shortcut}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Loc Settings_Spotlight_Shortcut_Hint}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BgDeepBrush}" BorderBrush="{StaticResource BorderControlBrush}" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="SpotlightBorder_Click">
+                                        <TextBox x:Name="TxtSpotlightHotkey" Background="Transparent" Foreground="{StaticResource AccentBrightBrush}" BorderThickness="0"
+                                                 FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                 IsReadOnly="True" Cursor="Hand" Text=""
+                                                 GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
+                                                 PreviewKeyDown="SpotlightHotkey_PreviewKeyDown" />
+                                    </Border>
+                                </Grid>
 
-                            <!-- Pulsante Installa Aggiornamento (appare quando il download è completato) -->
-                            <Button x:Name="BtnApplyUpdate" Content="{loc:Loc Settings_Updates_Btn_Install}"
-                                    Visibility="Collapsed" Height="38" Padding="18,0" Margin="0,10,0,0"
-                                    Background="#10B981" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" BorderThickness="0" Cursor="Hand"
-                                    Click="BtnApplyUpdate_Click">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="#34D399"/>
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </StackPanel>
-                    </Border>
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
 
-                    <!-- 8. Scheda Istruzioni d'uso & Documentazione (M3) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Instructions_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Instructions_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                <!-- QuickLook Hotkey -->
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="220"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{loc:Loc Settings_QuickLook_Shortcut}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Loc Settings_QuickLook_Shortcut_Hint}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BgDeepBrush}" BorderBrush="{StaticResource BorderControlBrush}" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="QuickLookBorder_Click">
+                                        <TextBox x:Name="TxtQuickLookHotkey" Background="Transparent" Foreground="{StaticResource AccentBrightBrush}" BorderThickness="0"
+                                                 FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                 IsReadOnly="True" Cursor="Hand" Text=""
+                                                 GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
+                                                 PreviewKeyDown="QuickLookHotkey_PreviewKeyDown" />
+                                    </Border>
+                                </Grid>
 
-                            <Grid Margin="0,4,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" x:Name="BtnOpenInstructions" Content="{loc:Loc Instructions_Btn_Open}" Height="34" MinWidth="150" Padding="14,0"
-                                        HorizontalAlignment="Left" Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnOpenInstructions_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#475569"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
 
-                                <Button Grid.Column="1" x:Name="BtnOpenGitHub" Content="{loc:Loc Instructions_GitHub_Link}" Height="34" MinWidth="150" Padding="14,0"
-                                        Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnOpenGitHub_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#475569"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
+                                <!-- Delete Hotkey in Spotlight -->
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="220"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{loc:Loc Settings_Delete_Shortcut}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Loc Settings_Delete_Shortcut_Hint}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BgDeepBrush}" BorderBrush="{StaticResource BorderControlBrush}" BorderThickness="1" CornerRadius="6" Height="36" Cursor="Hand" MouseLeftButtonDown="DeleteBorder_Click">
+                                        <TextBox x:Name="TxtDeleteHotkey" Background="Transparent" Foreground="{StaticResource AccentBrightBrush}" BorderThickness="0"
+                                                 FontSize="13.5" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                 IsReadOnly="True" Cursor="Hand" Text=""
+                                                 GotFocus="HotkeyBox_GotFocus" LostFocus="HotkeyBox_LostFocus"
+                                                 PreviewKeyDown="DeleteHotkey_PreviewKeyDown" />
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
-                            <TextBlock x:Name="TxtAppVersionInfo" Text="" Foreground="#64748B" FontSize="11.5" Margin="0,4,0,0"/>
-                        </StackPanel>
-                    </Border>
+                        <!-- 4. Sistema e Prestazioni (Avvio & Risparmio Memoria) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_System_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" x:Name="BtnToggleSystemInfo"
+                                            Style="{StaticResource InfoCircleButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            ToolTip="{loc:Loc Settings_System_Info_Tooltip}"
+                                            Click="BtnToggleSystemInfo_Click"/>
+                                </Grid>
 
-                </StackPanel>
-            </ScrollViewer>
-            <!-- 2. Pannello Impostazioni QUICKLOOK -->
-            <ScrollViewer Grid.Row="2" x:Name="QuickLookSettingsPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" Margin="0,0,-8,0" Padding="0,0,8,0">
-                <ScrollViewer.Resources>
-                    <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
-                </ScrollViewer.Resources>
-                <StackPanel>
-                    <!-- Guida Rapida & Funzionalità QuickLook -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_QuickLook_Intro_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_QuickLook_Intro_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                <!-- Scheda informativa Sistema e Prestazioni (interattiva, nascosta di default) -->
+                                <Border x:Name="BorderSystemInfo" Visibility="Collapsed" Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <TextBlock Grid.Column="1" Text="{loc:Loc Settings_System_Desc}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,10" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
 
-                            <Border Background="#0F172A" CornerRadius="8" Padding="14" BorderBrush="#0284C7" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="{loc:Loc Settings_QuickLook_Hints_Title}" Foreground="#38BDF8" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-                                    <TextBlock Text="{loc:Loc Settings_QuickLook_Hints_Desc}" Foreground="#E2E8F0" FontSize="12" LineHeight="18" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-                    <!-- 5. Dimensioni Finestre QuickLook (Memorizzazione persistente per tipo) -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" x:Name="BtnToggleRememberSizeInfo"
-                                        Style="{StaticResource InfoCircleButtonStyle}"
-                                        ToolTip="{loc:Loc Settings_RememberSize_Desc}"
-                                        Click="BtnToggleRememberSizeInfo_Click"/>
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_RememberSize_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </Grid>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Startup_Enable}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="ChkStartWithWindows" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
 
-                            <!-- Scheda informativa Dimensioni (interattiva, nascosta di default) -->
-                            <Border x:Name="BorderRememberSizeInfo" Visibility="Collapsed" Background="#0F172A" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#0284C7" BorderThickness="1">
-                                <TextBlock Text="{loc:Loc Settings_RememberSize_Desc}"
-                                           Foreground="#CBD5E1" FontSize="12" TextWrapping="Wrap"/>
-                            </Border>
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
 
-                            <CheckBox x:Name="ChkRememberImages" Content="{loc:Loc Settings_RememberSize_Images}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                            <CheckBox x:Name="ChkRememberVideos" Content="{loc:Loc Settings_RememberSize_Videos}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                            <CheckBox x:Name="ChkRememberAudio" Content="{loc:Loc Settings_RememberSize_Audio}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                            <CheckBox x:Name="ChkRememberPdf" Content="{loc:Loc Settings_RememberSize_Pdf}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                            <CheckBox x:Name="ChkRememberDocs" Content="{loc:Loc Settings_RememberSize_Documents}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                            <CheckBox x:Name="ChkRememberGeneric" Content="{loc:Loc Settings_RememberSize_Generic}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                        </StackPanel>
-                    </Border>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Performance_KeepWarm}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="ChkKeepWorkerWarm" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
 
-                    <!-- Comportamento Finestra & Focus -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,12,0,0">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_QuickLook_WindowBehavior_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_QuickLook_WindowBehavior_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                            <CheckBox x:Name="ChkAlwaysOnTop" Content="{loc:Loc Settings_QuickLook_AlwaysOnTop_Label}" ToolTip="{loc:Loc Settings_QuickLook_AlwaysOnTop_Tooltip}" Foreground="#F8FAFC" FontSize="13" Margin="0,4" Cursor="Hand"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-            <!-- 3. Pannello Impostazioni SPOT & RICERCA -->
-            <ScrollViewer Grid.Row="2" x:Name="SpotSettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed" Margin="0,0,-8,0" Padding="0,0,8,0">
-                <ScrollViewer.Resources>
-                    <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
-                </ScrollViewer.Resources>
-                <StackPanel Margin="0,0,0,16">
-                    <!-- Introduzione Spotlight & Schermata Iniziale -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_Spot_Intro_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_Spot_Intro_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
-                            <TextBlock Text="{loc:Loc Settings_HomeDisplayMode_Label}" Foreground="#F8FAFC" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="CmbHomeDisplayMode" Grid.Column="0" Height="34" FontSize="13" VerticalContentAlignment="Center" Style="{StaticResource DarkComboBoxStyle}">
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Performance_Timeout}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                    <TextBox Grid.Column="1" x:Name="TxtTimeoutSeconds" Style="{StaticResource DarkTextBoxStyle}" Width="72" Height="30" Padding="6,0"
+                                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Text="30" FontSize="13"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
+
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Conversion_OpenFolder}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="ChkOpenFolderAfterConversion" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,10"/>
+
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Shell_ContextMenu}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="ChkIntegrateWindowsContextMenu" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 6. Cartella Dati e Archiviazione (Portable / Standard) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_DataDir_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBlock Text="{loc:Loc Settings_DataDir_Desc}"
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <!-- Riga 1: Percorso cartella dati + Tasto Apri cartella -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="TxtDataDirectoryPath" Style="{StaticResource DarkTextBoxStyle}" Height="34" FontSize="12.5" IsReadOnly="True" VerticalContentAlignment="Center"/>
+                                    <Button Grid.Column="1" x:Name="BtnOpenDataDir" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_DataDir_Btn_Open}" Margin="10,0,0,0" Height="34" MinWidth="150" Padding="14,0"
+                                            Click="BtnOpenDataDir_Click"/>
+                                </Grid>
+
+                                <!-- Informazioni cartella e spazio indice -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" x:Name="TxtDataModeInfo" Text="{loc:Loc Settings_DataDir_Mode_Standard}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" x:Name="TxtIndexDiskUsage" Text="" Foreground="{StaticResource AccentBrightBrush}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 7. Aggiornamenti dell'applicazione (GitHub Release Checker & Auto-Updater) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Updates_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtCurrentAppVersion" Grid.Column="1" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="{loc:Loc Settings_Updates_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <!-- Frequenza controllo automatico + Tasto Verifica Aggiornamenti -->
+                                <TextBlock Text="{loc:Loc Settings_Updates_Freq_Label}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" x:Name="CmbUpdateFrequency" Style="{StaticResource DarkComboBoxStyle}" Height="34" VerticalContentAlignment="Center">
+                                        <ComboBoxItem x:Name="CmbItemFreqStartup" Tag="Startup" Content="{loc:Loc Settings_Updates_Freq_Startup}"/>
+                                        <ComboBoxItem x:Name="CmbItemFreqDaily" Tag="Daily" Content="{loc:Loc Settings_Updates_Freq_Daily}"/>
+                                        <ComboBoxItem x:Name="CmbItemFreqWeekly" Tag="Weekly" Content="{loc:Loc Settings_Updates_Freq_Weekly}"/>
+                                        <ComboBoxItem x:Name="CmbItemFreqMonthly" Tag="Monthly" Content="{loc:Loc Settings_Updates_Freq_Monthly}"/>
+                                        <ComboBoxItem x:Name="CmbItemFreqManual" Tag="Manual" Content="{loc:Loc Settings_Updates_Freq_Manual}"/>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" x:Name="BtnCheckUpdates" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_Updates_Btn_Check}" Margin="10,0,0,0" Height="34" MinWidth="150" Padding="14,0"
+                                            Click="BtnCheckUpdates_Click"/>
+                                </Grid>
+
+                                <!-- Informazioni Ultima Verifica & Link note -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" x:Name="TxtLastCheckedTime" Text="{loc:Loc Settings_Updates_NeverChecked}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" x:Name="BtnViewReleaseNotes" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_Updates_Btn_Notes}" Visibility="Collapsed" Height="28" Padding="10,0" FontSize="12"
+                                            Click="BtnViewReleaseNotes_Click"/>
+                                </Grid>
+
+                                <!-- Testo Stato Verifica / Download -->
+                                <TextBlock x:Name="TxtUpdateStatus" Text="" Foreground="{StaticResource AccentBrightBrush}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+
+                                <!-- Barra di avanzamento per download / ricerca -->
+                                <ProgressBar x:Name="PbUpdateDownload" Style="{StaticResource DarkProgressBarStyle}" Height="6" Margin="0,8,0,0" Visibility="Collapsed"/>
+
+                                <!-- Pulsante Installa Aggiornamento (appare quando il download è completato) -->
+                                <Button x:Name="BtnApplyUpdate" Style="{StaticResource SuccessButtonStyle}"
+                                        Content="{loc:Loc Settings_Updates_Btn_Install}" Visibility="Collapsed" Height="38" Padding="18,0" Margin="0,10,0,0" FontSize="13"
+                                        Click="BtnApplyUpdate_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 8. Scheda Istruzioni d'uso & Documentazione (M3) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Instructions_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Instructions_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <Grid Margin="0,4,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" x:Name="BtnOpenInstructions" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Instructions_Btn_Open}" Height="34" MinWidth="150" Padding="14,0" HorizontalAlignment="Left"
+                                            Click="BtnOpenInstructions_Click"/>
+
+                                    <Button Grid.Column="1" x:Name="BtnOpenGitHub" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Instructions_GitHub_Link}" Height="34" MinWidth="150" Padding="14,0"
+                                            Click="BtnOpenGitHub_Click"/>
+                                </Grid>
+
+                                <TextBlock x:Name="TxtAppVersionInfo" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. Pannello Impostazioni QUICKLOOK -->
+                <ScrollViewer x:Name="QuickLookSettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed" Margin="0,0,-8,0" Padding="0,0,8,0">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <ScrollViewer.RenderTransform>
+                        <TranslateTransform X="0" Y="0" />
+                    </ScrollViewer.RenderTransform>
+                    <StackPanel Margin="0,10,0,18">
+                        <!-- Guida Rapida & Funzionalità QuickLook -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_QuickLook_Intro_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Settings_QuickLook_Intro_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                                <Border Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <StackPanel Grid.Column="1" Margin="14,12">
+                                            <TextBlock Text="{loc:Loc Settings_QuickLook_Hints_Title}" Foreground="{StaticResource AccentBrightBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                            <TextBlock Text="{loc:Loc Settings_QuickLook_Hints_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" LineHeight="18" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Comportamento Finestra & Focus -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_QuickLook_WindowBehavior_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Settings_QuickLook_WindowBehavior_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_QuickLook_AlwaysOnTop_Label}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="ChkAlwaysOnTop" Style="{StaticResource ToggleSwitchStyle}" ToolTip="{loc:Loc Settings_QuickLook_AlwaysOnTop_Tooltip}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 5. Dimensioni Finestre QuickLook (Memorizzazione persistente per tipo) -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Margin="0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_RememberSize_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" x:Name="BtnToggleRememberSizeInfo"
+                                            Style="{StaticResource InfoCircleButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            ToolTip="{loc:Loc Settings_RememberSize_Desc}"
+                                            Click="BtnToggleRememberSizeInfo_Click"/>
+                                </Grid>
+
+                                <!-- Scheda informativa Dimensioni (interattiva, nascosta di default) -->
+                                <Border x:Name="BorderRememberSizeInfo" Visibility="Collapsed" Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <TextBlock Grid.Column="1" Text="{loc:Loc Settings_RememberSize_Desc}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,10" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
+
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <CheckBox Grid.Row="0" Grid.Column="0" x:Name="ChkRememberImages" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Images}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,12,5"/>
+                                    <CheckBox Grid.Row="0" Grid.Column="1" x:Name="ChkRememberVideos" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Videos}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,0,5"/>
+                                    <CheckBox Grid.Row="1" Grid.Column="0" x:Name="ChkRememberAudio" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Audio}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,12,5"/>
+                                    <CheckBox Grid.Row="1" Grid.Column="1" x:Name="ChkRememberPdf" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Pdf}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,0,5"/>
+                                    <CheckBox Grid.Row="2" Grid.Column="0" x:Name="ChkRememberDocs" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Documents}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,12,5"/>
+                                    <CheckBox Grid.Row="2" Grid.Column="1" x:Name="ChkRememberGeneric" Style="{StaticResource DarkCheckBoxStyle}" Content="{loc:Loc Settings_RememberSize_Generic}" FontSize="12.5" VerticalAlignment="Top" Margin="0,5,0,5"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3. Pannello Impostazioni SPOT & RICERCA -->
+                <ScrollViewer x:Name="SpotSettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed" Margin="0,0,-8,0" Padding="0,0,8,0">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SlimDarkScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <ScrollViewer.RenderTransform>
+                        <TranslateTransform X="0" Y="0" />
+                    </ScrollViewer.RenderTransform>
+                    <StackPanel Margin="0,10,0,18">
+                        <!-- Introduzione Spotlight, Schermata Iniziale & Cronologia -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_Spot_Intro_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Settings_Spot_Intro_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                                <TextBlock Text="{loc:Loc Settings_HomeDisplayMode_Label}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CmbHomeDisplayMode" Height="34" FontSize="13" VerticalContentAlignment="Center" Style="{StaticResource DarkComboBoxStyle}">
                                     <ComboBoxItem x:Name="CmbItemMostFrequentSearches" Tag="1" Content="{loc:Loc Settings_HomeMode_FrequentSearches}"/>
                                     <ComboBoxItem x:Name="CmbItemMostFrequentItems" Tag="0" Content="{loc:Loc Settings_HomeMode_FrequentItems}"/>
                                     <ComboBoxItem x:Name="CmbItemRecentOpened" Tag="2" Content="{loc:Loc Settings_HomeMode_RecentOpened}"/>
                                     <ComboBoxItem x:Name="CmbItemAlphabetical" Tag="4" Content="{loc:Loc Settings_HomeMode_Alphabetical}"/>
                                     <ComboBoxItem x:Name="CmbItemNone" Tag="3" Content="{loc:Loc Settings_HomeMode_None}"/>
                                 </ComboBox>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <!-- Comportamento Drag & Drop da Spotlight -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_DragDrop_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_DragDrop_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                            <ComboBox x:Name="CmbDragDropMode" Height="34" FontSize="13" VerticalContentAlignment="Center" Style="{StaticResource DarkComboBoxStyle}">
-                                <ComboBoxItem x:Name="CmbItemDragDropWindowsDefault" Tag="0" Content="{loc:Loc Settings_DragDrop_WindowsDefault}"/>
-                                <ComboBoxItem x:Name="CmbItemDragDropAlwaysCopy" Tag="1" Content="{loc:Loc Settings_DragDrop_AlwaysCopy}"/>
-                                <ComboBoxItem x:Name="CmbItemDragDropAlwaysMove" Tag="2" Content="{loc:Loc Settings_DragDrop_AlwaysMove}"/>
-                            </ComboBox>
-                        </StackPanel>
-                    </Border>
-                    <!-- 2. Dischi Inclusi con tasto info interattivo -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
 
-                                <!-- Tasto Info 'i' Blu interattivo in alto a sinistra -->
-                                <Button Grid.Column="0" x:Name="BtnToggleIndexingInfo"
-                                        Style="{StaticResource InfoCircleButtonStyle}"
-                                        ToolTip="{loc:Loc Settings_Indexing_Info_Tooltip}"
-                                        Click="BtnToggleIndexingInfo_Click"/>
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,14,0,12"/>
 
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_Drives_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="{loc:Loc Settings_Drives_Desc}" Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10"/>
-
-                            <!-- SCHEDA INFORMATIVA: Cosa comporta l'indicizzazione (Nascosta di default, compare al click della 'i' blu) -->
-                            <Border x:Name="BorderIndexingInfo" Visibility="Collapsed" Background="#0F172A" CornerRadius="8" Padding="14" Margin="0,0,0,12" BorderBrush="#0284C7" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="{loc:Loc Settings_Indexing_Info_Title}" Foreground="#38BDF8" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-                                    <TextBlock Text="{loc:Loc Settings_Indexing_Info_Ram}" Foreground="#E2E8F0" FontSize="12" Margin="0,2"/>
-                                    <TextBlock Text="{loc:Loc Settings_Indexing_Info_Disk}" Foreground="#E2E8F0" FontSize="12" Margin="0,2"/>
-                                    <TextBlock Text="{loc:Loc Settings_Indexing_Info_Cpu}" Foreground="#E2E8F0" FontSize="12" Margin="0,2"/>
-                                    <TextBlock Text="{loc:Loc Settings_Indexing_Info_Speed}" Foreground="#E2E8F0" FontSize="12" Margin="0,2"/>
-                                </StackPanel>
-                            </Border>
-
-                            <ItemsControl x:Name="ListDrives">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsIncluded, Mode=TwoWay}"
-                                                  Foreground="#F8FAFC" FontSize="13" Margin="0,5" Cursor="Hand"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Frequenza Aggiornamento Indice Automatico -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <!-- Frequenza aggiornamento indice automatico + Tasto Aggiorna indice ora -->
-                            <TextBlock Text="{loc:Loc Settings_IndexFrequency_Label}" Foreground="#F8FAFC" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                            <Grid Margin="0,0,0,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="CmbIndexFrequency" Style="{StaticResource DarkComboBoxStyle}" Height="34" MaxDropDownHeight="240">
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_1Hour}" Tag="3"/>
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_2Hours}" Tag="4"/>
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_30Min}" Tag="2"/>
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_15Min}" Tag="1"/>
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_Startup}" Tag="0"/>
-                                    <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_Manual}" Tag="5"/>
-                                </ComboBox>
-                                <Button Grid.Column="1" x:Name="BtnReindexFromSettings" Content="{loc:Loc Settings_DataDir_Btn_ReindexNow}" Margin="12,0,0,0" Height="34" MinWidth="150" Padding="14,0"
-                                        Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnReindexFromSettings_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#475569"/>
-                                                            </Trigger>
-                                                            <Trigger Property="IsEnabled" Value="False">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#1E232B"/>
-                                                                <Setter Property="Foreground" Value="#64748B"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <!-- 3. Esclusioni -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,14" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="{loc:Loc Settings_Exclusions_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="{loc:Loc Settings_Exclusions_Desc}"
-                                       Foreground="#CBD5E1" FontSize="12" Margin="0,0,0,10"/>
-
-                            <ItemsControl x:Name="ListExclusions">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,3">
+                                <!-- Cronologia e Privacy Ricerche integrata -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <Grid Margin="0,0,0,4">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="92"/>
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox Grid.Column="0" Content="{Binding Name}" IsChecked="{Binding IsExcluded, Mode=TwoWay}"
-                                                      Foreground="#F8FAFC" FontSize="13" VerticalAlignment="Center" Cursor="Hand" Margin="0,0,10,0"/>
-
-                                            <!-- Badge Standard: solo etichetta testuale discreta, senza sfondo a bottone, allineata a destra -->
-                                            <TextBlock Grid.Column="1" Text="{loc:Loc Settings_Exclusions_Badge_Standard}" FontSize="11.5" Foreground="#64748B" FontStyle="Italic"
-                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
-                                                       Visibility="{Binding IsCustom, Converter={StaticResource InverseBoolToVisibility}}"/>
-
-                                            <!-- Badge Custom + Cestino eliminazione: larghezza 92px complessiva (60px + 6px margine + 26px cestino) -->
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Width="92"
-                                                        Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">
-                                                <Border Background="#1E3A5F" CornerRadius="4" Width="60" Height="24" Margin="0,0,6,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{loc:Loc Settings_Exclusions_Badge_Custom}" FontSize="11.5" Foreground="#38BDF8" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <Button Content="🗑" Width="26" Height="24" Background="Transparent" Foreground="#EF4444"
-                                                        BorderThickness="0" Cursor="Hand" ToolTip="{loc:Loc Settings_Exclusions_Btn_Delete_Tooltip}"
-                                                        Click="BtnDeleteExclusion_Click">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button">
-                                                            <Setter Property="Template">
-                                                                <Setter.Value>
-                                                                    <ControlTemplate TargetType="Button">
-                                                                        <Border x:Name="Brd" Background="{TemplateBinding Background}" CornerRadius="4">
-                                                                            <TextBlock Text="{TemplateBinding Content}" FontSize="12" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                                <Setter TargetName="Brd" Property="Background" Value="#33EF4444"/>
-                                                                            </Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </Setter.Value>
-                                                            </Setter>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
-                                            </StackPanel>
+                                            <TextBlock Grid.Column="0" Text="{loc:Loc Settings_RecentHistory_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" x:Name="BtnToggleHistoryInfo"
+                                                    Style="{StaticResource InfoCircleButtonStyle}"
+                                                    Margin="8,0,0,0"
+                                                    ToolTip="{loc:Loc Settings_RecentHistory_Info_Tooltip}"
+                                                    Click="BtnToggleHistoryInfo_Click"/>
                                         </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <!-- Aggiungi esclusione personalizzata con Placeholder visivo -->
-                            <Grid Margin="0,12,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="92"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBox x:Name="TxtCustomExclusion" Height="34" Background="#0F172A" Foreground="#FFFFFF"
-                                             BorderBrush="#475569" Padding="10,0" FontSize="12.5"
-                                             VerticalContentAlignment="Center"/>
-                                    <TextBlock Text="{loc:Loc Settings_Exclusions_Placeholder}"
-                                               FontSize="12" Foreground="#64748B" Margin="11,0,0,0"
-                                               VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Text, ElementName=TxtCustomExclusion}" Value="">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        <TextBlock Text="{loc:Loc Settings_RecentHistory_Desc}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnClearAllHistory" Grid.Column="1" Style="{StaticResource DangerButtonStyle}"
+                                            Content="{loc:Loc Settings_RecentHistory_ClearBtn}" Height="32" MinWidth="140" Padding="12,0"
+                                            VerticalAlignment="Center" Click="BtnClearAllHistory_Click"/>
                                 </Grid>
-                                <Button Grid.Column="1" x:Name="BtnAddExclusion" Content="{loc:Loc Settings_Exclusions_Btn_Add}" Width="92" Height="34"
-                                         Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnAddExclusion_Click"
-                                         VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#475569"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
 
-                    <!-- Cronologia e Privacy Ricerche -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1" Margin="0,0,0,14">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <!-- Tasto Info 'i' Blu interattivo per la cronologia -->
-                                <Button Grid.Column="0" x:Name="BtnToggleHistoryInfo"
-                                        Style="{StaticResource InfoCircleButtonStyle}"
-                                        ToolTip="{loc:Loc Settings_RecentHistory_Info_Tooltip}"
-                                        Click="BtnToggleHistoryInfo_Click"/>
-                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_RecentHistory_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="{loc:Loc Settings_RecentHistory_Desc}"
-                                       Foreground="#CBD5E1" FontSize="12" Margin="0,4,0,10" TextWrapping="Wrap"/>
-
-                            <!-- SCHEDA INFORMATIVA Cronologia e Privacy (interattiva, nascosta di default) -->
-                            <Border x:Name="BorderHistoryInfo" Visibility="Collapsed" Background="#0F172A" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#0284C7" BorderThickness="1">
-                                <TextBlock Text="{loc:Loc Settings_RecentHistory_Info_Desc}"
-                                           Foreground="#CBD5E1" FontSize="12" TextWrapping="Wrap"/>
-                            </Border>
-
-                            <Grid Margin="0,4,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="BtnClearAllHistory" Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Settings_RecentHistory_ClearBtn}" Height="34" MinWidth="150" Padding="14,0"
-                                        Background="#334155" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnClearAllHistory_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="#DC2626"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
-                            <TextBlock x:Name="TxtClearRecentHistoryStatus" Text="" Foreground="#34D399" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,2,0,0" Visibility="Collapsed"/>
-                        </StackPanel>
-                    </Border>
-                    
-                    <!-- Description, Mixed Hierarchy Checkbox & Reset button header -->
-                    <Border Background="#1E232B" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="#334155" BorderThickness="1">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="{loc:Loc Settings_Hierarchy_Title}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
-                                    <TextBlock Text="{loc:Loc Settings_Hierarchy_Desc}" Foreground="#CBD5E1" FontSize="12" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <Button Grid.Column="1" x:Name="BtnResetHierarchy" Content="{loc:Loc Settings_Hierarchy_Reset}" Height="32" Padding="12,0"
-                                        Background="#1E293B" Foreground="#38BDF8" BorderBrush="#0284C7" BorderThickness="1"
-                                        Cursor="Hand" VerticalAlignment="Center" Click="BtnResetHierarchy_Click">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#0284C7"/>
-                                                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </Grid>
-
-                            <Border Height="1" Background="#334155" Margin="0,12"/>
-
-                            <!-- Opzione Gerarchia Mista / Corrispondenza Esatta del Nome -->
-                            <CheckBox x:Name="ChkPrioritizeExactMatches" Foreground="#F8FAFC" FontSize="13" Cursor="Hand">
-                                <StackPanel Margin="2,0,0,0">
-                                    <TextBlock Text="{loc:Loc Settings_Hierarchy_SmartMixed}" Foreground="#F8FAFC" FontWeight="SemiBold" FontSize="13"/>
-                                    <TextBlock Text="{loc:Loc Settings_Hierarchy_SmartMixed_Desc}" Foreground="#94A3B8" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </CheckBox>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- List of Categories with Drag & Drop Ghost and Drop Target Highlights -->
-                    <ListBox x:Name="HierarchyListBox"
-                             Background="Transparent" BorderThickness="0"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                             PreviewMouseWheel="HierarchyListBox_PreviewMouseWheel"
-                             PreviewMouseLeftButtonDown="HierarchyListBox_PreviewMouseLeftButtonDown"
-                             PreviewMouseMove="HierarchyListBox_PreviewMouseMove"
-                             PreviewMouseLeftButtonUp="HierarchyListBox_PreviewMouseLeftButtonUp"
-                             KeyDown="HierarchyListBox_KeyDown">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Padding" Value="0"/>
-                                <Setter Property="Margin" Value="0,0,0,8"/>
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border Background="{TemplateBinding Background}" BorderThickness="0">
-                                                <ContentPresenter />
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border>
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#1E232B"/>
-                                            <Setter Property="BorderBrush" Value="#334155"/>
-                                            <Setter Property="BorderThickness" Value="1"/>
-                                            <Setter Property="CornerRadius" Value="8"/>
-                                            <Setter Property="Padding" Value="14,10"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsMouseOver}" Value="True">
-                                                    <Setter Property="BorderBrush" Value="#38BDF8"/>
-                                                    <Setter Property="Background" Value="#252C36"/>
-                                                </DataTrigger>
-                                                <!-- Drag ghost state: semi-trasparente e oscurato -->
-                                                <DataTrigger Binding="{Binding IsBeingDragged}" Value="True">
-                                                    <Setter Property="Opacity" Value="0.25"/>
-                                                    <Setter Property="Background" Value="#0F172A"/>
-                                                    <Setter Property="BorderBrush" Value="#475569"/>
-                                                </DataTrigger>
-                                                <!-- Drop target state: evidenziazione visiva luminosa azzurra di destinazione -->
-                                                <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
-                                                    <Setter Property="BorderBrush" Value="#38BDF8"/>
-                                                    <Setter Property="BorderThickness" Value="2"/>
-                                                    <Setter Property="Background" Value="#1E3A5F"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
+                                <!-- SCHEDA INFORMATIVA Cronologia e Privacy (interattiva, nascosta di default) -->
+                                <Border x:Name="BorderHistoryInfo" Visibility="Collapsed" Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,10,0,0" ClipToBounds="True">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="3"/>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-
-                                        <!-- Grip / Drag icon -->
-                                        <TextBlock Grid.Column="0" Text="⋮⋮" Foreground="#64748B" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0" Cursor="SizeAll"/>
-
-                                        <!-- Rank Badge (#1, #2, ...) -->
-                                        <Border Grid.Column="1" Background="#0284C7" CornerRadius="10" MinWidth="32" Height="22" Margin="0,0,12,0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding RankText}" Foreground="#FFFFFF" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0"/>
-                                        </Border>
-
-                                        <!-- Category Emoji / Icon -->
-                                        <TextBlock Grid.Column="2" Text="{Binding Icon}" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0"/>
-
-                                        <!-- Title and Subtitle -->
-                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" Foreground="#F8FAFC" FontSize="13.5" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Subtitle}" Foreground="#94A3B8" FontSize="11.5" Margin="0,2,0,0"/>
-                                        </StackPanel>
-
-                                        <!-- Drop target indicator pill (visible when this item is the target of current drag) -->
-                                        <Border Grid.Column="4" Background="#0284C7" CornerRadius="6" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                Visibility="{Binding IsDropTarget, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{loc:Loc Settings_Hierarchy_DropTarget}" Foreground="#FFFFFF" FontSize="11" FontWeight="SemiBold"/>
-                                        </Border>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <TextBlock Grid.Column="1" Text="{loc:Loc Settings_RecentHistory_Info_Desc}"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="12,10" TextWrapping="Wrap"/>
                                     </Grid>
                                 </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </StackPanel>
-            </ScrollViewer>
+
+                                <TextBlock x:Name="TxtClearRecentHistoryStatus" Text="" Foreground="#34D399" FontSize="12" FontWeight="SemiBold" Margin="0,6,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Comportamento Drag & Drop da Spotlight -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_DragDrop_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Settings_DragDrop_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                <ComboBox x:Name="CmbDragDropMode" Height="34" FontSize="13" VerticalContentAlignment="Center" Style="{StaticResource DarkComboBoxStyle}">
+                                    <ComboBoxItem x:Name="CmbItemDragDropWindowsDefault" Tag="0" Content="{loc:Loc Settings_DragDrop_WindowsDefault}"/>
+                                    <ComboBoxItem x:Name="CmbItemDragDropAlwaysCopy" Tag="1" Content="{loc:Loc Settings_DragDrop_AlwaysCopy}"/>
+                                    <ComboBoxItem x:Name="CmbItemDragDropAlwaysMove" Tag="2" Content="{loc:Loc Settings_DragDrop_AlwaysMove}"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. Dischi Inclusi con tasto info interattivo -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="{loc:Loc Settings_Drives_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+
+                                    <!-- Tasto Info 'i' Blu interattivo a destra del titolo -->
+                                    <Button Grid.Column="1" x:Name="BtnToggleIndexingInfo"
+                                            Style="{StaticResource InfoCircleButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            ToolTip="{loc:Loc Settings_Indexing_Info_Tooltip}"
+                                            Click="BtnToggleIndexingInfo_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="{loc:Loc Settings_Drives_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <!-- SCHEDA INFORMATIVA: Cosa comporta l'indicizzazione (Nascosta di default, compare al click della 'i' blu) -->
+                                <Border x:Name="BorderIndexingInfo" Visibility="Collapsed" Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <StackPanel Grid.Column="1" Margin="14,12">
+                                            <TextBlock Text="{loc:Loc Settings_Indexing_Info_Title}" Foreground="{StaticResource AccentBrightBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                            <TextBlock Text="{loc:Loc Settings_Indexing_Info_Ram}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{loc:Loc Settings_Indexing_Info_Disk}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{loc:Loc Settings_Indexing_Info_Cpu}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{loc:Loc Settings_Indexing_Info_Speed}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl x:Name="ListDrives">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource DarkCheckBoxStyle}" Content="{Binding DisplayName}" IsChecked="{Binding IsIncluded, Mode=TwoWay}"
+                                                      FontSize="13" Margin="0,5"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Frequenza Aggiornamento Indice Automatico -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <!-- Frequenza aggiornamento indice automatico + Tasto Aggiorna indice ora -->
+                                <TextBlock Text="{loc:Loc Settings_IndexFrequency_Label}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" x:Name="CmbIndexFrequency" Style="{StaticResource DarkComboBoxStyle}" Height="34" MaxDropDownHeight="240">
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_1Hour}" Tag="3"/>
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_2Hours}" Tag="4"/>
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_30Min}" Tag="2"/>
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_15Min}" Tag="1"/>
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_Startup}" Tag="0"/>
+                                        <ComboBoxItem Content="{loc:Loc Settings_IndexFreq_Manual}" Tag="5"/>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" x:Name="BtnReindexFromSettings" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_DataDir_Btn_ReindexNow}" Margin="10,0,0,0" Height="34" MinWidth="150" Padding="14,0"
+                                            Click="BtnReindexFromSettings_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Esclusioni -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc Settings_Exclusions_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{loc:Loc Settings_Exclusions_Desc}"
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+                                <ItemsControl x:Name="ListExclusions">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto" MinWidth="92"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0" Style="{StaticResource DarkCheckBoxStyle}" Content="{Binding Name}" IsChecked="{Binding IsExcluded, Mode=TwoWay}"
+                                                          FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                                                <!-- Badge Standard: solo etichetta testuale discreta, senza sfondo a bottone, allineata a destra -->
+                                                <TextBlock Grid.Column="1" Text="{loc:Loc Settings_Exclusions_Badge_Standard}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" FontStyle="Italic"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                           Visibility="{Binding IsCustom, Converter={StaticResource InverseBoolToVisibility}}"/>
+
+                                                <!-- Badge Custom + Cestino eliminazione: larghezza automatica (MinWidth=60 sul badge + 6px margine + 26px cestino) -->
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                            Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">
+                                                    <Border Background="#162A38" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="4" MinWidth="60" Height="24" Padding="8,0" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{loc:Loc Settings_Exclusions_Badge_Custom}" FontSize="11.5" Foreground="{StaticResource AccentBrightBrush}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <Button Style="{StaticResource DangerButtonStyle}" Content="🗑" Width="26" Height="24" Padding="0" FontSize="12"
+                                                            ToolTip="{loc:Loc Settings_Exclusions_Btn_Delete_Tooltip}"
+                                                            Click="BtnDeleteExclusion_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Aggiungi esclusione personalizzata con Placeholder visivo -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="92"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBox x:Name="TxtCustomExclusion" Style="{StaticResource DarkTextBoxStyle}" Height="34" FontSize="12.5" VerticalContentAlignment="Center"/>
+                                        <TextBlock Text="{loc:Loc Settings_Exclusions_Placeholder}"
+                                                   FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="11,0,0,0"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=TxtCustomExclusion}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <Button Grid.Column="1" x:Name="BtnAddExclusion" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_Exclusions_Btn_Add}" MinWidth="92" Height="34" Padding="12,0"
+                                            Click="BtnAddExclusion_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Description, Mixed Hierarchy Checkbox, Reset button & Categories inside unified card -->
+                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="16" Margin="0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{loc:Loc Settings_Hierarchy_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock Text="{loc:Loc Settings_Hierarchy_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" x:Name="BtnResetHierarchy" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="{loc:Loc Settings_Hierarchy_Reset}" Height="32" Padding="12,0"
+                                            VerticalAlignment="Center" Click="BtnResetHierarchy_Click"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,12"/>
+
+                                <!-- Opzione Gerarchia Mista / Corrispondenza Esatta del Nome -->
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{loc:Loc Settings_Hierarchy_SmartMixed}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{loc:Loc Settings_Hierarchy_SmartMixed_Desc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" x:Name="ChkPrioritizeExactMatches" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,12,0,10"/>
+
+                                <!-- List of Categories with Drag & Drop Ghost and Drop Target Highlights -->
+                                <ListBox x:Name="HierarchyListBox"
+                                         Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                         PreviewMouseWheel="HierarchyListBox_PreviewMouseWheel"
+                                         PreviewMouseLeftButtonDown="HierarchyListBox_PreviewMouseLeftButtonDown"
+                                         PreviewMouseMove="HierarchyListBox_PreviewMouseMove"
+                                         PreviewMouseLeftButtonUp="HierarchyListBox_PreviewMouseLeftButtonUp"
+                                         KeyDown="HierarchyListBox_KeyDown">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0,0,0,6"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border Background="{TemplateBinding Background}" BorderThickness="0">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#1A1A1D"/>
+                                                        <Setter Property="BorderBrush" Value="#303034"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Setter Property="CornerRadius" Value="6"/>
+                                                        <Setter Property="Padding" Value="10,7"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsMouseOver}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="#38BDF8"/>
+                                                                <Setter Property="Background" Value="#28282C"/>
+                                                            </DataTrigger>
+                                                            <!-- Drag ghost state: semi-trasparente e oscurato -->
+                                                            <DataTrigger Binding="{Binding IsBeingDragged}" Value="True">
+                                                                <Setter Property="Opacity" Value="0.25"/>
+                                                                <Setter Property="Background" Value="#141414"/>
+                                                                <Setter Property="BorderBrush" Value="#3E3E44"/>
+                                                            </DataTrigger>
+                                                            <!-- Drop target state: evidenziazione visiva luminosa azzurra di destinazione -->
+                                                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="#38BDF8"/>
+                                                                <Setter Property="BorderThickness" Value="2"/>
+                                                                <Setter Property="Background" Value="#162A38"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Grip / Drag icon -->
+                                                    <TextBlock Grid.Column="0" Text="⋮⋮" Foreground="{StaticResource TextMutedBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0" Cursor="SizeAll"/>
+
+                                                    <!-- Rank Badge (#1, #2, ...) -->
+                                                    <Border Grid.Column="1" Background="{StaticResource AccentBrush}" CornerRadius="8" MinWidth="28" Height="20" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding RankText}" Foreground="#FFFFFF" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5,0"/>
+                                                    </Border>
+
+                                                    <!-- Category Emoji / Icon -->
+                                                    <TextBlock Grid.Column="2" Text="{Binding Icon}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                                                    <!-- Title and Subtitle -->
+                                                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1,0,0"/>
+                                                    </StackPanel>
+
+                                                    <!-- Drop target indicator pill (visible when this item is the target of current drag) -->
+                                                    <Border Grid.Column="4" Background="{StaticResource AccentBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                            Visibility="{Binding IsDropTarget, Converter={StaticResource BoolToVisibility}}">
+                                                        <TextBlock Text="{loc:Loc Settings_Hierarchy_DropTarget}" Foreground="#FFFFFF" FontSize="11" FontWeight="SemiBold"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Top & Bottom Scroll Fade Overlays -->
+                <Border x:Name="ScrollTopFadeOverlay" VerticalAlignment="Top" Height="18" Margin="0,0,14,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF1E1E1E" Offset="0.0"/>
+                            <GradientStop Color="#B01E1E1E" Offset="0.35"/>
+                            <GradientStop Color="#001E1E1E" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="ScrollBottomFadeOverlay" VerticalAlignment="Bottom" Height="22" Margin="0,0,14,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#001E1E1E" Offset="0.0"/>
+                            <GradientStop Color="#B01E1E1E" Offset="0.65"/>
+                            <GradientStop Color="#FF1E1E1E" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+
             <!-- Footer Buttons -->
-            <Border Grid.Row="3" Margin="0,16,0,0" BorderBrush="#334155" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+            <Border Grid.Row="3" Margin="24,4,24,20" BorderThickness="0" Padding="0,8,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -1177,81 +913,21 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Tasto Ripristino Predefiniti in basso a sinistra (piccolo, grigio, logo rewind) -->
-                    <Button Grid.Column="0" x:Name="BtnResetDefaults" Content="{loc:Loc Settings_Btn_Reset}" Width="34" Height="34"
-                            Background="#1E232B" Foreground="#94A3B8" BorderBrush="#475569" BorderThickness="1"
-                            Cursor="Hand" ToolTip="{loc:Loc Settings_Btn_Reset_Tooltip}" Click="BtnResetDefaults_Click">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                                                <TextBlock Text="{TemplateBinding Content}" FontSize="15" FontWeight="Bold" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#334155"/>
-                                        <Setter Property="Foreground" Value="#F8FAFC"/>
-                                        <Setter Property="BorderBrush" Value="#64748B"/>
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                    <!-- Tasto Ripristino Predefiniti in basso a sinistra -->
+                    <Button Grid.Column="0" x:Name="BtnResetDefaults" Style="{StaticResource SecondaryButtonStyle}"
+                            Content="{loc:Loc Settings_Btn_Reset}" MinWidth="95" Height="36" Padding="14,0"
+                            ToolTip="{loc:Loc Settings_Btn_Reset_Tooltip}" Click="BtnResetDefaults_Click"/>
 
                     <TextBlock Grid.Column="1" x:Name="TxtStatus" Text="" Visibility="Collapsed" Foreground="#10B981" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,0" TextTrimming="CharacterEllipsis"/>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="BtnCancel" Content="{loc:Loc Settings_Btn_Cancel}" Width="95" Height="36" Margin="0,0,12,0"
-                                Background="Transparent" Foreground="#CBD5E1" BorderBrush="#475569" BorderThickness="1"
-                                Cursor="Hand" Click="BtnCancel_Click">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#1E293B"/>
-                                            <Setter Property="Foreground" Value="#FFFFFF"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <Button x:Name="BtnCancel" Style="{StaticResource SecondaryButtonStyle}"
+                                Content="{loc:Loc Settings_Btn_Cancel}" Width="95" Height="36" Padding="12,0" Margin="0,0,12,0"
+                                Click="BtnCancel_Click"/>
 
-                        <Button x:Name="BtnSave" Content="{loc:Loc Settings_Btn_Save}" Width="150" Height="36"
-                                Background="#0284C7" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0"
-                                Cursor="Hand" Click="BtnSave_Click">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#38BDF8"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <Button x:Name="BtnSave" Style="{StaticResource PrimaryButtonStyle}"
+                                Content="{loc:Loc Settings_Btn_Save}" Width="150" Height="36" Padding="14,0"
+                                Click="BtnSave_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -1259,8 +935,8 @@
             <!-- Drag Ghost Overlay Visual (Fantasma compatto, ~230px, discreto, segue la freccetta) -->
             <Canvas x:Name="DragCanvas" IsHitTestVisible="False" Grid.RowSpan="4" ClipToBounds="True">
                 <Border x:Name="GhostVisual" Visibility="Collapsed" CornerRadius="8" Width="230" Height="36"
-                        Background="#1E232B" BorderBrush="#64748B" BorderThickness="1"
-                        Opacity="0.88" Padding="10,6">
+                        Background="{StaticResource BgPopupBrush}" BorderBrush="#5A5A62" BorderThickness="1"
+                        Opacity="0.92" Padding="10,6">
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.55"/>
                     </Border.Effect>
@@ -1273,10 +949,10 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Grip / Drag icon -->
-                        <TextBlock Grid.Column="0" Text="⋮⋮" Foreground="#94A3B8" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="0" Text="⋮⋮" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
 
                         <!-- Rank Badge (#1, #2, ...) -->
-                        <Border Grid.Column="1" Background="#0284C7" CornerRadius="8" MinWidth="26" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Grid.Column="1" Background="{StaticResource AccentBrush}" CornerRadius="8" MinWidth="26" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock x:Name="GhostRankText" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
                         </Border>
 
@@ -1284,10 +960,11 @@
                         <TextBlock Grid.Column="2" x:Name="GhostIconText" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
 
                         <!-- Title and Subtitle -->
-                        <TextBlock Grid.Column="3" x:Name="GhostTitleText" Foreground="#F8FAFC" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="3" x:Name="GhostTitleText" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </Border>
             </Canvas>
-        </Grid>
+            </Grid>
+        </Border>
     </Border>
 </Window>
