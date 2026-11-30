@@ -162,28 +162,20 @@
 </tr></thead><tbody>
 <tr>
 <td><strong>Installer (<code>Setup.exe</code>)</strong></td>
-<td>Everyday users, permanent installation</td>
-<td><code>{localappdata}\Programs\AeroSpot\</code></td>
+<td>All Windows users (free folder/drive selection, zero UAC)</td>
+<td>User-chosen folder (default <code>{localappdata}\Programs\AeroSpot\</code>)</td>
 <td><code>%LOCALAPPDATA%\AeroSpot\</code></td>
-</tr>
-<tr>
-<td><strong>Portable (<code>.zip</code>)</strong></td>
-<td>Developers, USB drives, portable usage</td>
-<td>User-selected extracted folder</td>
-<td>Local <code>Data\</code> subfolder beside program files</td>
 </tr>
 </tbody></table></div>
 <h3>Launching the Application</h3>
 <ul>
-<li><strong>Installed Edition:</strong> Launch AeroSpot from the Start menu or the Desktop shortcut.</li>
-<li><strong>Portable Edition:</strong> Extract the ZIP archive and run the native launcher <code>AeroSpot.exe</code>.</li>
+<li>Launch AeroSpot from the Start menu, Desktop shortcut, or <code>AeroSpot.exe</code> in your chosen installation folder.</li>
 <li>The application launches silently in the background and places its dark Fluent icon in the System Tray next to the Windows clock.</li>
 </ul>
 <h3>Clean Exit and Uninstallation</h3>
 <ul>
 <li><strong>Clean exit:</strong> Right-click the AeroSpot icon in the system tray -&gt; <strong>Exit AeroSpot</strong>. All processes (Host, Worker, Tools) terminate cleanly and immediately.</li>
-<li><strong>Uninstalling Installed Edition:</strong> Open Windows <em>Settings</em> -&gt; <em>Apps</em> -&gt; <em>Installed apps</em> -&gt; search for <strong>AeroSpot</strong> -&gt; <em>Uninstall</em>. The uninstaller will prompt whether you wish to keep or delete your search index and user preferences.</li>
-<li><strong>Uninstalling Portable Edition:</strong> Run <code>Uninstall.exe</code> located in the root of the extracted folder. It terminates active processes, cleans autostart and context entries from the Windows Registry, purges cache, and deletes the application folder. Alternatively, execute from terminal:</li>
+<li><strong>Uninstalling AeroSpot:</strong> Open Windows <em>Settings</em> -&gt; <em>Apps</em> -&gt; <em>Installed apps</em> -&gt; search for <strong>AeroSpot</strong> -&gt; <em>Uninstall</em>. The uninstaller terminates active processes and performs a 100% clean removal of binaries, shortcuts, <code>HKCU</code> registry entries (autostart and Explorer context menu), and <code>%LOCALAPPDATA%\AeroSpot\</code>. Alternatively, clean registry entries manually from terminal:</li>
 </ul>
 <pre><code>AeroSpot.Host.exe --cleanup
 </code></pre>
