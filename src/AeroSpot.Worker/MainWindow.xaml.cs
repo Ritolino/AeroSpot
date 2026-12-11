@@ -2,7 +2,6 @@ using System;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -39,7 +38,7 @@ namespace AeroSpot.Worker
         private static readonly SolidColorBrush FilterUnselectedBg = CreateFrozenBrush("#262629");
         private static readonly SolidColorBrush FilterUnselectedFg = CreateFrozenBrush("#A1A1A6");
         private static readonly SolidColorBrush FilterUnselectedBorder = CreateFrozenBrush("#3A3A3F");
-        private static readonly Thickness FilterSelectedThickness = new Thickness(1.8);
+        private static readonly Thickness FilterSelectedThickness = new Thickness(2.0);
         private static readonly Thickness FilterUnselectedThickness = new Thickness(1.0);
 
         private static SolidColorBrush CreateFrozenBrush(string hex)
@@ -159,69 +158,35 @@ namespace AeroSpot.Worker
             ResetResultsScroll();
             UpdateLayout();
 
-            // 1. Trova il monitor su cui si trova attualmente il cursore del mouse
-            Win32.GetCursorPos(out Win32.POINT cursorPt);
-            IntPtr hMonitor = Win32.MonitorFromPoint(cursorPt, Win32.MONITOR_DEFAULTTONEAREST);
+            var m = MonitorDpiHelper.GetMonitorMetricsFromCursor();
+            var bounds = MonitorDpiHelper.ComputeSpotlightBounds(m);
 
-            var mi = new Win32.MONITORINFO();
-            mi.cbSize = (uint)Marshal.SizeOf<Win32.MONITORINFO>();
+            this.Width = bounds.WidthDip;
+            this.MaxHeight = bounds.MaxHeightDip;
 
-            double left = 100;
-            double top = 100;
-
-            if (Win32.GetMonitorInfo(hMonitor, ref mi))
-            {
-                // Rileva il DPI effettivo del monitor per convertire da coordinate fisiche a DIPs WPF
-                double dpiScaleX = 1.0;
-                double dpiScaleY = 1.0;
-
-                try
-                {
-                    if (Win32.GetDpiForMonitor(hMonitor, Win32.MonitorDpiType.MDT_EFFECTIVE_DPI, out uint dpiX, out uint dpiY) == 0 && dpiX > 0 && dpiY > 0)
-                    {
-                        dpiScaleX = dpiX / 96.0;
-                        dpiScaleY = dpiY / 96.0;
-                    }
-                    else
-                    {
-                        PresentationSource source = PresentationSource.FromVisual(this) ?? HwndSource.FromHwnd(hWnd);
-                        if (source?.CompositionTarget != null)
-                        {
-                            dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
-                            dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
-                        }
-                    }
-                }
-                catch
-                {
-                    PresentationSource source = PresentationSource.FromVisual(this) ?? HwndSource.FromHwnd(hWnd);
-                    if (source?.CompositionTarget != null)
-                    {
-                        dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
-                        dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
-                    }
-                }
-
-                if (dpiScaleX <= 0) dpiScaleX = 1.0;
-                if (dpiScaleY <= 0) dpiScaleY = 1.0;
-
-                double workLeft = mi.rcWork.Left / dpiScaleX;
-                double workTop = mi.rcWork.Top / dpiScaleY;
-                double workWidth = (mi.rcWork.Right - mi.rcWork.Left) / dpiScaleX;
-                double workHeight = (mi.rcWork.Bottom - mi.rcWork.Top) / dpiScaleY;
-
-                double windowWidth = this.ActualWidth > 0 ? this.ActualWidth : (this.Width > 0 ? this.Width : 680.0);
-
-                // Centra orizzontalmente e posiziona a circa il 18% dall'alto del monitor attivo
-                left = workLeft + (workWidth - windowWidth) / 2.0;
-                top = workTop + (workHeight * 0.18);
-            }
-
-            this.Left = left;
-            this.Top = top;
+            MonitorDpiHelper.PositionWindowOnMonitor(
+                this,
+                hWnd,
+                m,
+                bounds.LeftOffsetDip,
+                bounds.TopOffsetDip,
+                bounds.WidthDip,
+                bounds.MaxHeightDip,
+                setSize: false);
 
             this.Show();
             this.UpdateLayout();
+
+            // Re-assert physical position after Show() in case a mixed-DPI transition shifted the window
+            MonitorDpiHelper.PositionWindowOnMonitor(
+                this,
+                hWnd,
+                m,
+                bounds.LeftOffsetDip,
+                bounds.TopOffsetDip,
+                bounds.WidthDip,
+                bounds.MaxHeightDip,
+                setSize: false);
 
             // Svela la finestra in DWM solo a ContextIdle, cioè DOPO che i passaggi Loaded e Render
             // hanno aggiornato il buffer grafico con SearchBox vuota e lista risultati resettata.
@@ -229,6 +194,15 @@ namespace AeroSpot.Worker
             {
                 if (!this.IsVisible) return;
                 this.UpdateLayout();
+                MonitorDpiHelper.PositionWindowOnMonitor(
+                    this,
+                    hWnd,
+                    m,
+                    bounds.LeftOffsetDip,
+                    bounds.TopOffsetDip,
+                    bounds.WidthDip,
+                    bounds.MaxHeightDip,
+                    setSize: false);
                 Win32.SetWindowCloak(hWnd, false);
                 this.Opacity = 1.0;
                 this.Topmost = false;
@@ -239,6 +213,12 @@ namespace AeroSpot.Worker
                 SearchBox.Focus();
                 Keyboard.Focus(SearchBox);
             }), System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            UpdateLayout();
         }
 
         public void PrepareForHide()

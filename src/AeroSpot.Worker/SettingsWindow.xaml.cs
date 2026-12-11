@@ -121,6 +121,7 @@ namespace AeroSpot.Worker
         private string? _downloadedUpdatePath;
         private string? _latestSha256SumsUrl;
         private string? _latestAssetFileName;
+        private AeroSpot.Core.Services.UpdateCheckResult? _pendingUpdateResult;
         private CancellationTokenSource? _updateCts;
         private System.Windows.Threading.DispatcherTimer? _saveCloseTimer;
         private bool _isLoadingUi;
@@ -323,7 +324,7 @@ namespace AeroSpot.Worker
             // 8. Version Info
             var ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             string verStr = ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "1.0.0";
-            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "30.11.2026");
+            TxtAppVersionInfo.Text = AeroSpot.Core.Localization.LocalizationService.Get("Instructions_Version", verStr, "11.12.2026");
 
             // 8b. Aggiornamenti dell'applicazione (GitHub Release Checker)
             TxtCurrentAppVersion.Text = "v" + AeroSpot.Core.Services.UpdateService.CurrentVersion;
@@ -406,6 +407,9 @@ namespace AeroSpot.Worker
             BtnCheckUpdates.IsEnabled = false;
             BtnViewReleaseNotes.Visibility = Visibility.Collapsed;
             BtnApplyUpdate.Visibility = Visibility.Collapsed;
+            BorderUpdateAvailableCard.Visibility = Visibility.Collapsed;
+            _pendingUpdateResult = null;
+
             TxtUpdateStatus.Visibility = Visibility.Visible;
             TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Checking");
             PbUpdateDownload.Visibility = Visibility.Visible;
@@ -424,63 +428,123 @@ namespace AeroSpot.Worker
                     AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_LastChecked"),
                     _config.LastUpdateCheckUtc.ToLocalTime().ToString("g"));
 
+                PbUpdateDownload.Visibility = Visibility.Collapsed;
+
                 if (result.IsSuccess)
                 {
                     if (result.HasUpdate)
                     {
+                        _pendingUpdateResult = result;
                         _latestReleaseUrl = result.ReleaseUrl;
                         BtnViewReleaseNotes.Visibility = Visibility.Visible;
 
-                        if (!string.IsNullOrEmpty(result.DownloadUrl))
+                        TxtUpdateStatus.Visibility = Visibility.Collapsed;
+                        TxtUpdateCardTitle.Text = string.Format(
+                            AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_NewVersion_Header"),
+                            result.LatestVersion);
+
+                        if (result.AssetSizeBytes > 0)
                         {
-                            TxtUpdateStatus.Text = string.Format(
-                                AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Available"),
-                                result.LatestVersion) + " " + string.Format(AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Downloading"), 0);
-
-                            PbUpdateDownload.IsIndeterminate = false;
-                            PbUpdateDownload.Value = 0;
-
-                            var progress = new Progress<double>(pct =>
-                            {
-                                PbUpdateDownload.Value = pct;
-                                TxtUpdateStatus.Text = string.Format(
-                                    AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Available"),
-                                    result.LatestVersion) + " " + string.Format(AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Downloading"), (int)pct);
-                            });
-
-                            string fileName = result.AssetFileName ?? $"AeroSpot-Setup-v{result.LatestVersion}.exe";
-                            _latestAssetFileName = fileName;
-                            _latestSha256SumsUrl = result.Sha256SumsUrl;
-                            string downloadedPath = await AeroSpot.Core.Services.UpdateService.DownloadUpdateAsync(
-                                result.DownloadUrl, fileName, progress, ct: _updateCts.Token);
-
-                            _downloadedUpdatePath = downloadedPath;
-                            TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Ready");
-                            PbUpdateDownload.Visibility = Visibility.Collapsed;
-                            BtnApplyUpdate.Visibility = Visibility.Visible;
+                            double mb = result.AssetSizeBytes / (1024.0 * 1024.0);
+                            TxtUpdateCardSize.Text = string.Format(
+                                AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Size_Format"),
+                                $"{mb:0.1} MB");
+                            TxtUpdateCardSize.Visibility = Visibility.Visible;
                         }
                         else
                         {
-                            TxtUpdateStatus.Text = string.Format(
-                                AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Available"),
-                                result.LatestVersion);
-                            PbUpdateDownload.Visibility = Visibility.Collapsed;
+                            TxtUpdateCardSize.Visibility = Visibility.Collapsed;
                         }
+
+                        string summary = AeroSpot.Core.Services.UpdateService.ExtractMicroDescription(result.ReleaseNotes);
+                        TxtUpdateCardNotes.Text = !string.IsNullOrWhiteSpace(summary)
+                            ? summary
+                            : AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_NoNotes");
+
+                        BtnUpdateNow.IsEnabled = !string.IsNullOrEmpty(result.DownloadUrl);
+                        BorderUpdateAvailableCard.Visibility = Visibility.Visible;
                     }
                     else
                     {
+                        TxtUpdateStatus.Visibility = Visibility.Visible;
                         TxtUpdateStatus.Text = string.Format(
                             AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_UpToDate"),
                             AeroSpot.Core.Services.UpdateService.CurrentVersion);
-                        PbUpdateDownload.Visibility = Visibility.Collapsed;
                     }
                 }
                 else
                 {
+                    TxtUpdateStatus.Visibility = Visibility.Visible;
                     TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Error") +
                         (string.IsNullOrEmpty(result.ErrorMessage) ? "" : $" ({result.ErrorMessage})");
-                    PbUpdateDownload.Visibility = Visibility.Collapsed;
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                TxtUpdateStatus.Text = "";
+                TxtUpdateStatus.Visibility = Visibility.Collapsed;
+                PbUpdateDownload.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                TxtUpdateStatus.Visibility = Visibility.Visible;
+                TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Error") + $" ({ex.Message})";
+                PbUpdateDownload.Visibility = Visibility.Collapsed;
+            }
+            finally
+            {
+                BtnCheckUpdates.IsEnabled = true;
+            }
+        }
+
+        private async void BtnUpdateNow_Click(object sender, RoutedEventArgs e)
+        {
+            var pending = _pendingUpdateResult;
+            if (pending == null || string.IsNullOrEmpty(pending.DownloadUrl)) return;
+
+            BtnCheckUpdates.IsEnabled = false;
+            BtnUpdateNow.IsEnabled = false;
+            BorderUpdateAvailableCard.Visibility = Visibility.Collapsed;
+
+            if (!string.IsNullOrEmpty(_config.SkippedUpdateVersion))
+            {
+                _config.SkippedUpdateVersion = null;
+                _config.Save();
+            }
+
+            _updateCts?.Cancel();
+            _updateCts = new CancellationTokenSource();
+
+            TxtUpdateStatus.Visibility = Visibility.Visible;
+            TxtUpdateStatus.Text = string.Format(
+                AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Available"),
+                pending.LatestVersion) + " " + string.Format(AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Downloading"), 0);
+
+            PbUpdateDownload.Visibility = Visibility.Visible;
+            PbUpdateDownload.IsIndeterminate = false;
+            PbUpdateDownload.Value = 0;
+
+            try
+            {
+                var progress = new Progress<double>(pct =>
+                {
+                    PbUpdateDownload.Value = pct;
+                    TxtUpdateStatus.Text = string.Format(
+                        AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Available"),
+                        pending.LatestVersion) + " " + string.Format(AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Downloading"), (int)pct);
+                });
+
+                string fileName = pending.AssetFileName ?? $"AeroSpot-Setup-v{pending.LatestVersion}-win-x64.exe";
+                _latestAssetFileName = fileName;
+                _latestSha256SumsUrl = pending.Sha256SumsUrl;
+
+                string downloadedPath = await AeroSpot.Core.Services.UpdateService.DownloadUpdateAsync(
+                    pending.DownloadUrl, fileName, progress, ct: _updateCts.Token);
+
+                _downloadedUpdatePath = downloadedPath;
+                TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Ready");
+                PbUpdateDownload.Visibility = Visibility.Collapsed;
+                BtnApplyUpdate.Visibility = Visibility.Visible;
             }
             catch (OperationCanceledException)
             {
@@ -491,11 +555,35 @@ namespace AeroSpot.Worker
             {
                 TxtUpdateStatus.Text = AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Error") + $" ({ex.Message})";
                 PbUpdateDownload.Visibility = Visibility.Collapsed;
+                BorderUpdateAvailableCard.Visibility = Visibility.Visible;
             }
             finally
             {
                 BtnCheckUpdates.IsEnabled = true;
+                BtnUpdateNow.IsEnabled = true;
             }
+        }
+
+        private void BtnUpdateLater_Click(object sender, RoutedEventArgs e)
+        {
+            BorderUpdateAvailableCard.Visibility = Visibility.Collapsed;
+            TxtUpdateStatus.Text = "";
+            TxtUpdateStatus.Visibility = Visibility.Collapsed;
+        }
+
+        private void BtnSkipUpdateVersion_Click(object sender, RoutedEventArgs e)
+        {
+            var pending = _pendingUpdateResult;
+            if (pending == null) return;
+
+            _config.SkippedUpdateVersion = pending.LatestVersion;
+            _config.Save();
+
+            BorderUpdateAvailableCard.Visibility = Visibility.Collapsed;
+            TxtUpdateStatus.Visibility = Visibility.Visible;
+            TxtUpdateStatus.Text = string.Format(
+                AeroSpot.Core.Localization.LocalizationService.Get("Settings_Updates_Skipped_Status"),
+                pending.LatestVersion);
         }
 
         private async void BtnApplyUpdate_Click(object sender, RoutedEventArgs e)

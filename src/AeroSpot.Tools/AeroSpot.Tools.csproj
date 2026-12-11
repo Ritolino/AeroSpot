@@ -9,6 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>AeroSpot</Product>
     <AssemblyTitle>AeroSpot Tools</AssemblyTitle>
     <Description>AeroSpot Background AI Satellite Worker</Description>

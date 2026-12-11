@@ -260,6 +260,7 @@ namespace AeroSpot.Core.Native
         public const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
 
         public const uint SHGFI_ICON = 0x00000100;
+        public const uint SHGFI_LARGEICON = 0x00000000;
         public const uint SHGFI_SMALLICON = 0x00000001;
         public const uint SHGFI_USEFILEATTRIBUTES = 0x00000010;
 
@@ -286,6 +287,29 @@ namespace AeroSpot.Core.Native
 
         [DllImport("user32.dll")]
         public static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        public static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        public static readonly IntPtr DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = new IntPtr(-4);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+        public static bool TryEnablePerMonitorDpiV2()
+        {
+            try
+            {
+                return SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);

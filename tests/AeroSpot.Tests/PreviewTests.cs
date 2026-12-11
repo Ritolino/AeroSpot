@@ -1443,9 +1443,18 @@ endsolid test_cube";
                 Assert.IsGreaterThanOrEqualTo(5, docxModel.WordCount);
 
                 var preview = await PreviewLoader.LoadAsync(tempDocx);
-                Assert.AreEqual(PreviewType.Markdown, preview.Type, "Docx must load natively as PreviewType.Markdown without summoning COM PreviewHandler");
-                Assert.IsFalse(string.IsNullOrWhiteSpace(preview.TextContent));
-                StringAssert.Contains(preview.Subtitle, "Word Document");
+                try
+                {
+                    Assert.AreEqual(PreviewType.Pdf, preview.Type, "Docx must load natively as paginated PreviewType.Pdf without summoning COM PreviewHandler");
+                    Assert.IsNotNull(preview.PdfSession);
+                    Assert.IsGreaterThanOrEqualTo(1, preview.PdfPageCount);
+                    Assert.IsNotNull(preview.Image);
+                    StringAssert.Contains(preview.Subtitle, "Word Document");
+                }
+                finally
+                {
+                    preview.PdfSession?.Dispose();
+                }
             }
             finally
             {

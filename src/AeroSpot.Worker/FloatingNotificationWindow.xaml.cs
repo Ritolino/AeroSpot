@@ -56,36 +56,69 @@ namespace AeroSpot.Worker
             PositionInBottomRight();
         }
 
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            UpdateLayout();
+            PositionInBottomRight();
+        }
+
+        private bool TryGetTargetMonitorMetrics(out Win32.RECT workRect, out double dpiScaleX, out double dpiScaleY)
+        {
+            // Keep self-contained (shared with AeroSpot.Tools without linking MonitorDpiHelper.cs)
+            // while matching MonitorDpiHelper.GetMonitorMetrics semantics.
+            var mi = new Win32.MONITORINFO { cbSize = (uint)Marshal.SizeOf<Win32.MONITORINFO>() };
+            IntPtr hMon = _targetMonitor;
+            if (hMon == IntPtr.Zero)
+            {
+                Win32.GetCursorPos(out Win32.POINT pt);
+                hMon = Win32.MonitorFromPoint(pt, Win32.MONITOR_DEFAULTTONEAREST);
+            }
+
+            dpiScaleX = 1.0;
+            dpiScaleY = 1.0;
+
+            if (hMon != IntPtr.Zero && Win32.GetMonitorInfo(hMon, ref mi))
+            {
+                try
+                {
+                    if (Win32.GetDpiForMonitor(hMon, Win32.MonitorDpiType.MDT_EFFECTIVE_DPI, out uint dpiX, out uint dpiY) == 0 && dpiX > 0 && dpiY > 0)
+                    {
+                        dpiScaleX = dpiX / 96.0;
+                        dpiScaleY = dpiY / 96.0;
+                    }
+                    else
+                    {
+                        IntPtr hWnd = new WindowInteropHelper(this).Handle;
+                        PresentationSource? source = PresentationSource.FromVisual(this) ?? (hWnd != IntPtr.Zero ? HwndSource.FromHwnd(hWnd) : null);
+                        if (source?.CompositionTarget != null)
+                        {
+                            dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
+                            dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+
+                if (dpiScaleX <= 0) dpiScaleX = 1.0;
+                if (dpiScaleY <= 0) dpiScaleY = 1.0;
+
+                workRect = mi.rcWork;
+                return true;
+            }
+
+            workRect = default;
+            return false;
+        }
+
         public void PositionInBottomRight()
         {
             try
             {
-                var mi = new Win32.MONITORINFO { cbSize = (uint)Marshal.SizeOf<Win32.MONITORINFO>() };
-                IntPtr hMon = _targetMonitor;
-                if (hMon == IntPtr.Zero)
+                if (TryGetTargetMonitorMetrics(out Win32.RECT workRect, out double dpiScaleX, out double dpiScaleY))
                 {
-                    Win32.GetCursorPos(out Win32.POINT pt);
-                    hMon = Win32.MonitorFromPoint(pt, Win32.MONITOR_DEFAULTTONEAREST);
-                }
-
-                if (Win32.GetMonitorInfo(hMon, ref mi))
-                {
-                    double dpiScaleX = 1.0;
-                    double dpiScaleY = 1.0;
-
-                    try
-                    {
-                        if (Win32.GetDpiForMonitor(hMon, Win32.MonitorDpiType.MDT_EFFECTIVE_DPI, out uint dpiX, out uint dpiY) == 0 && dpiX > 0 && dpiY > 0)
-                        {
-                            dpiScaleX = dpiX / 96.0;
-                            dpiScaleY = dpiY / 96.0;
-                        }
-                    }
-                    catch { }
-
-                    if (dpiScaleX <= 0) dpiScaleX = 1.0;
-                    if (dpiScaleY <= 0) dpiScaleY = 1.0;
-
                     int marginX = (int)Math.Round(16 * dpiScaleX);
                     int marginY = (int)Math.Round(16 * dpiScaleY);
 
@@ -97,8 +130,8 @@ namespace AeroSpot.Worker
 
                         if (physW > 0 && physH > 0)
                         {
-                            int targetX = Math.Max(mi.rcWork.Left + marginX, mi.rcWork.Right - physW - marginX);
-                            int targetY = Math.Max(mi.rcWork.Top + marginY, mi.rcWork.Bottom - physH - marginY);
+                            int targetX = Math.Max(workRect.Left + marginX, workRect.Right - physW - marginX);
+                            int targetY = Math.Max(workRect.Top + marginY, workRect.Bottom - physH - marginY);
 
                             Win32.SetWindowPos(
                                 hWnd,
@@ -113,12 +146,12 @@ namespace AeroSpot.Worker
                     }
 
                     // Fallback pre-rendering con stima in DIPs
-                    double workRightDip = mi.rcWork.Right / dpiScaleX;
-                    double workBottomDip = mi.rcWork.Bottom / dpiScaleY;
+                    double workRightDip = workRect.Right / dpiScaleX;
+                    double workBottomDip = workRect.Bottom / dpiScaleY;
                     double w = ActualWidth > 0 ? ActualWidth : 340;
                     double h = ActualHeight > 0 ? ActualHeight : 110;
-                    Left = Math.Max(mi.rcWork.Left / dpiScaleX + 16, workRightDip - w - 16);
-                    Top = Math.Max(mi.rcWork.Top / dpiScaleY + 16, workBottomDip - h - 16);
+                    Left = Math.Max(workRect.Left / dpiScaleX + 16, workRightDip - w - 16);
+                    Top = Math.Max(workRect.Top / dpiScaleY + 16, workBottomDip - h - 16);
                     return;
                 }
             }

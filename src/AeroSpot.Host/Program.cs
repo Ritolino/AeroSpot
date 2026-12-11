@@ -17,6 +17,7 @@ namespace AeroSpot.Host
         private static void Main(string[] args)
         {
             AppLogger.Initialize("Host");
+            Win32.TryEnablePerMonitorDpiV2();
 
             // Handle CLI argument --cleanup (M4.2)
             if (args != null && Array.Exists(args, a => string.Equals(a, "--cleanup", StringComparison.OrdinalIgnoreCase)))

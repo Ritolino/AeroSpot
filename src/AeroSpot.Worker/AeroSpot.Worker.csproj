@@ -9,6 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>AeroSpot</Product>
     <AssemblyTitle>AeroSpot Worker</AssemblyTitle>
     <Description>AeroSpot Worker Process</Description>

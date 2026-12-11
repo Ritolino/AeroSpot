@@ -20,12 +20,17 @@ namespace AeroSpot.Worker
             IsHitTestVisible = false;
             Focusable = false;
             SizeToContent = SizeToContent.WidthAndHeight;
+            UseLayoutRounding = true;
+            SnapsToDevicePixels = true;
+            TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.Auto);
+            RenderOptions.SetClearTypeHint(this, ClearTypeHint.Enabled);
 
             var border = new Border
             {
                 Background = new SolidColorBrush(Color.FromArgb(235, 30, 35, 43)), // #EB1E232B Fluent Dark
                 BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#38BDF8")), // #38BDF8 Sky Cyan
-                BorderThickness = new Thickness(1.2),
+                BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(10, 6, 12, 6),
                 Effect = new DropShadowEffect
@@ -53,6 +58,7 @@ namespace AeroSpot.Worker
                     Margin = new Thickness(0, 0, 8, 0),
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
                 stack.Children.Add(img);
             }
 

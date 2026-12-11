@@ -418,13 +418,15 @@ namespace AeroSpot.Host.Native
                         var result = await AeroSpot.Core.Services.UpdateService.CheckForUpdatesAsync(ct: CancellationToken.None).ConfigureAwait(false);
                         if (result.IsSuccess)
                         {
+                            bool isSkipped;
                             lock (_configLock)
                             {
                                 _config.LastUpdateCheckUtc = DateTime.UtcNow;
                                 _config.Save();
+                                isSkipped = AeroSpot.Core.Services.UpdateService.IsVersionSkipped(_config, result.LatestVersion);
                             }
 
-                            if (result.HasUpdate)
+                            if (result.HasUpdate && !isSkipped)
                             {
                                 AppLogger.Info($"UpdateService: Trovato aggiornamento automatico v{result.LatestVersion}!");
                                 _trayManager?.ShowBalloonNotification(

@@ -45,6 +45,7 @@ namespace AeroSpot.Worker
 
         private IntPtr _hwnd = IntPtr.Zero;
         private IntPtr _previousForegroundHwnd = IntPtr.Zero;
+        private MonitorMetrics _activeMonitorMetrics = new(0, 0, 1920, 1080, 1.0, 1.0);
         public enum PreviewState
         {
             Hidden,
@@ -80,7 +81,7 @@ namespace AeroSpot.Worker
         private int _currentSpreadsheetSheetIndex = 0;
         private bool _isUpdatingHandlerScrollBar;
 
-        private PdfSession? _currentPdfSession;
+        private IPaginatedDocumentSession? _currentPdfSession;
         private int _currentPdfPageIndex = 0;
         private int _totalPdfPages = 1;
         private double _pdfScale = 1.0;
@@ -588,7 +589,10 @@ namespace AeroSpot.Worker
             CleanupPdfView();
 
             _currentPdfSession = model.PdfSession;
-            if (_currentPdfSession == null && !string.IsNullOrEmpty(model.FilePath) && File.Exists(model.FilePath))
+            if (_currentPdfSession == null &&
+                !string.IsNullOrEmpty(model.FilePath) &&
+                File.Exists(model.FilePath) &&
+                Path.GetExtension(model.FilePath).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
                 _currentPdfSession = PdfService.Open(model.FilePath, defaultScale: 2.0);
             }
@@ -675,7 +679,9 @@ namespace AeroSpot.Worker
                     }
                     else if (_currentPdfSession != null)
                     {
-                        var rendered = _currentPdfSession.RenderPage(0, customScale: 2.0);
+                        var metrics = GetActiveMonitorMetrics();
+                        double pdfScale = MonitorDpiHelper.ComputePdfRenderScale(Math.Max(metrics.DpiScaleX, metrics.DpiScaleY));
+                        var rendered = _currentPdfSession.RenderPage(0, customScale: pdfScale);
                         if (rendered != null)
                         {
                             img0.Source = rendered;
@@ -949,6 +955,7 @@ namespace AeroSpot.Worker
             int startPage = Math.Max(0, currentPage - 1);
             int endPage = Math.Min(total - 1, currentPage + 2);
 
+            double pdfScale = MonitorDpiHelper.ComputePdfRenderScale(Math.Max(_activeMonitorMetrics.DpiScaleX, _activeMonitorMetrics.DpiScaleY));
             for (int p = startPage; p <= endPage; p++)
             {
                 if (!_renderedPagesCache.ContainsKey(p) && !_loadingPages.Contains(p))
@@ -957,7 +964,7 @@ namespace AeroSpot.Worker
                     _loadingPages.Add(pageToLoad);
                     _ = Task.Run(() =>
                     {
-                        var bmp = _currentPdfSession?.RenderPage(pageToLoad, customScale: 2.0);
+                        var bmp = _currentPdfSession?.RenderPage(pageToLoad, customScale: pdfScale);
                         Dispatcher.InvokeAsync(() =>
                         {
                             _loadingPages.Remove(pageToLoad);
@@ -1325,10 +1332,8 @@ namespace AeroSpot.Worker
             }
         }
 
-        private void GetActiveMonitorWorkArea(out double workLeft, out double workTop, out double monitorWidth, out double monitorHeight)
+        private MonitorMetrics GetActiveMonitorMetrics()
         {
-            IntPtr hMonitor = IntPtr.Zero;
-
             if (IsLaunchedFromSpotlight)
             {
                 Window? mainWin = App.MainLauncherWindow;
@@ -1340,72 +1345,25 @@ namespace AeroSpot.Worker
                 if (mainWin != null)
                 {
                     IntPtr mainHwnd = new WindowInteropHelper(mainWin).Handle;
-                    if (mainHwnd != IntPtr.Zero && Win32.GetWindowRect(mainHwnd, out Win32.RECT mainRect))
+                    if (mainHwnd != IntPtr.Zero)
                     {
-                        var centerPt = new Win32.POINT
-                        {
-                            X = (mainRect.Left + mainRect.Right) / 2,
-                            Y = (mainRect.Top + mainRect.Bottom) / 2
-                        };
-                        hMonitor = Win32.MonitorFromPoint(centerPt, Win32.MONITOR_DEFAULTTONEAREST);
+                        _activeMonitorMetrics = MonitorDpiHelper.GetMonitorMetricsFromWindow(mainHwnd);
+                        return _activeMonitorMetrics;
                     }
                 }
             }
 
-            if (hMonitor == IntPtr.Zero)
-            {
-                Win32.GetCursorPos(out Win32.POINT cursorPt);
-                hMonitor = Win32.MonitorFromPoint(cursorPt, Win32.MONITOR_DEFAULTTONEAREST);
-            }
+            _activeMonitorMetrics = MonitorDpiHelper.GetMonitorMetricsFromCursor();
+            return _activeMonitorMetrics;
+        }
 
-            var mi = new Win32.MONITORINFO();
-            mi.cbSize = (uint)Marshal.SizeOf<Win32.MONITORINFO>();
-
-            monitorWidth = 1920;
-            monitorHeight = 1080;
-            workLeft = 0;
-            workTop = 0;
-
-            if (Win32.GetMonitorInfo(hMonitor, ref mi))
-            {
-                double dpiScaleX = 1.0;
-                double dpiScaleY = 1.0;
-
-                try
-                {
-                    if (Win32.GetDpiForMonitor(hMonitor, Win32.MonitorDpiType.MDT_EFFECTIVE_DPI, out uint dpiX, out uint dpiY) == 0 && dpiX > 0 && dpiY > 0)
-                    {
-                        dpiScaleX = dpiX / 96.0;
-                        dpiScaleY = dpiY / 96.0;
-                    }
-                    else
-                    {
-                        PresentationSource source = PresentationSource.FromVisual(this);
-                        if (source?.CompositionTarget != null)
-                        {
-                            dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
-                            dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
-                        }
-                    }
-                }
-                catch
-                {
-                    PresentationSource source = PresentationSource.FromVisual(this);
-                    if (source?.CompositionTarget != null)
-                    {
-                        dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
-                        dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
-                    }
-                }
-
-                if (dpiScaleX <= 0) dpiScaleX = 1.0;
-                if (dpiScaleY <= 0) dpiScaleY = 1.0;
-
-                workLeft = mi.rcWork.Left / dpiScaleX;
-                workTop = mi.rcWork.Top / dpiScaleY;
-                monitorWidth = (mi.rcWork.Right - mi.rcWork.Left) / dpiScaleX;
-                monitorHeight = (mi.rcWork.Bottom - mi.rcWork.Top) / dpiScaleY;
-            }
+        private void GetActiveMonitorWorkArea(out double workLeft, out double workTop, out double monitorWidth, out double monitorHeight)
+        {
+            var m = GetActiveMonitorMetrics();
+            workLeft = m.WorkLeftPx / m.DpiScaleX;
+            workTop = m.WorkTopPx / m.DpiScaleY;
+            monitorWidth = m.WorkWidthDip;
+            monitorHeight = m.WorkHeightDip;
         }
 
         public void AdaptWindowToAspectRatio(double contentWidth, double contentHeight, bool force = false)
@@ -1413,13 +1371,17 @@ namespace AeroSpot.Worker
             if (this.WindowState == WindowState.Maximized || contentWidth <= 0 || contentHeight <= 0) return;
             if (!force && (_sessionCustomSizes.ContainsKey(_currentCategory) || IsPersistentRememberActive(_currentCategory))) return;
 
-            GetActiveMonitorWorkArea(out double workLeft, out double workTop, out double monitorWidth, out double monitorHeight);
+            var m = GetActiveMonitorMetrics();
+            double monitorWidth = m.WorkWidthDip;
+            double monitorHeight = m.WorkHeightDip;
+            double layoutWidth = m.IsUltrawide ? m.EffectiveContentWidthDip : monitorWidth;
 
             double ratio = contentWidth / contentHeight;
             bool isVertical = contentHeight > contentWidth;
 
-            // Contenuti verticali: limitati a 1/2 dello schermo in larghezza (max 50%)
-            double maxWidth = isVertical ? monitorWidth * 0.50 : monitorWidth * 0.82;
+            // Contenuti verticali: limitati a 1/2 dello schermo (o EffectiveContentWidthDip su ultrawide);
+            // contenuti orizzontali: usano la larghezza reale del monitor (82%) per foto/video panoramici.
+            double maxWidth = isVertical ? layoutWidth * 0.50 : monitorWidth * 0.82;
             double maxHeight = monitorHeight * 0.82;
             double minWidth = Math.Min(340, maxWidth);
             double minHeight = Math.Min(240, maxHeight);
@@ -1445,11 +1407,14 @@ namespace AeroSpot.Worker
                 return;
             }
 
-            PositionWindowRelative(targetWidth, targetHeight, workLeft, workTop, monitorWidth, monitorHeight);
+            PositionWindowRelative(targetWidth, targetHeight, m);
         }
 
-        private void PositionWindowRelative(double targetWidth, double targetHeight, double workLeft, double workTop, double monitorWidth, double monitorHeight)
+        private void PositionWindowRelative(double targetWidth, double targetHeight, MonitorMetrics m)
         {
+            IntPtr hwnd = _hwnd != IntPtr.Zero ? _hwnd : new WindowInteropHelper(this).EnsureHandle();
+            _hwnd = hwnd;
+
             // Se la finestra è già visibile a schermo (es. navigazione o scorrimento lista file),
             // ridimensiona sempre espandendosi simmetricamente dal centro attuale della finestra.
             bool isAlreadyVisible = IsPreviewVisible &&
@@ -1459,6 +1424,26 @@ namespace AeroSpot.Worker
 
             if (isAlreadyVisible)
             {
+                if (hwnd != IntPtr.Zero && Win32.GetWindowRect(hwnd, out Win32.RECT curRect))
+                {
+                    var winMetrics = MonitorDpiHelper.GetMonitorMetricsFromWindow(hwnd);
+                    double centerOffsetX = ((curRect.Left + curRect.Right) / 2.0 - winMetrics.WorkLeftPx) / winMetrics.DpiScaleX;
+                    double centerOffsetY = ((curRect.Top + curRect.Bottom) / 2.0 - winMetrics.WorkTopPx) / winMetrics.DpiScaleY;
+
+                    double maxLeftOffset = Math.Max(10.0, winMetrics.WorkWidthDip - targetWidth - 10.0);
+                    double maxTopOffset = Math.Max(10.0, winMetrics.WorkHeightDip - targetHeight - 10.0);
+                    double clampedLeftOffset = Math.Clamp(centerOffsetX - targetWidth / 2.0, 10.0, maxLeftOffset);
+                    double clampedTopOffset = Math.Clamp(centerOffsetY - targetHeight / 2.0, 10.0, maxTopOffset);
+
+                    MonitorDpiHelper.PositionWindowOnMonitor(this, hwnd, winMetrics, clampedLeftOffset, clampedTopOffset, targetWidth, targetHeight, setSize: true);
+                    return;
+                }
+
+                double workLeft = m.WorkLeftPx / m.DpiScaleX;
+                double workTop = m.WorkTopPx / m.DpiScaleY;
+                double monitorWidth = m.WorkWidthDip;
+                double monitorHeight = m.WorkHeightDip;
+
                 double curW = this.ActualWidth > 0 ? this.ActualWidth : this.Width;
                 double curH = this.ActualHeight > 0 ? this.ActualHeight : this.Height;
                 double currentCenterX = this.Left + curW / 2.0;
@@ -1478,14 +1463,14 @@ namespace AeroSpot.Worker
                 return;
             }
 
-            // Primo avvio (finestra non ancora visibile)
-            this.Width = targetWidth;
-            this.Height = targetHeight;
+            // Primo avvio (finestra non ancora visibile): posiziona tramite offset DIP relativi al monitor target
+            double leftOffsetDip = (m.WorkWidthDip - targetWidth) / 2.0;
+            double topOffsetDip = (m.WorkHeightDip - targetHeight) / 2.0;
 
-            Window? mainWin = null;
+            Window? mainWin = App.MainLauncherWindow;
             try
             {
-                if (Application.Current != null && Application.Current.Dispatcher.CheckAccess())
+                if (mainWin == null && Application.Current != null && Application.Current.Dispatcher.CheckAccess())
                 {
                     mainWin = Application.Current.MainWindow;
                 }
@@ -1494,34 +1479,38 @@ namespace AeroSpot.Worker
 
             if (IsLaunchedFromSpotlight && mainWin != null && mainWin.IsVisible)
             {
-                double spotLeft = mainWin.Left;
-                double spotTop = mainWin.Top;
-                double spotWidth = mainWin.ActualWidth;
+                IntPtr mainHwnd = new WindowInteropHelper(mainWin).Handle;
+                if (mainHwnd != IntPtr.Zero && Win32.GetWindowRect(mainHwnd, out Win32.RECT mainRect))
+                {
+                    double spotLeftOffsetDip = (mainRect.Left - m.WorkLeftPx) / m.DpiScaleX;
+                    double spotTopOffsetDip = (mainRect.Top - m.WorkTopPx) / m.DpiScaleY;
+                    double spotWidthDip = (mainRect.Right - mainRect.Left) / m.DpiScaleX;
+                    double clampedSpotTop = Math.Max(20.0, Math.Min(spotTopOffsetDip, m.WorkHeightDip - targetHeight - 20.0));
 
-                // Prova prima a posizionare l'anteprima a sinistra dello Spotlight per non coprirlo
-                if (spotLeft - targetWidth - 16 >= workLeft)
-                {
-                    this.Left = spotLeft - targetWidth - 16;
-                    this.Top = Math.Max(workTop + 20, Math.Min(spotTop, workTop + monitorHeight - targetHeight - 20));
-                    return;
-                }
-                // Altrimenti posiziona a destra dello Spotlight
-                else if (spotLeft + spotWidth + targetWidth + 16 <= workLeft + monitorWidth)
-                {
-                    this.Left = spotLeft + spotWidth + 16;
-                    this.Top = Math.Max(workTop + 20, Math.Min(spotTop, workTop + monitorHeight - targetHeight - 20));
-                    return;
+                    // Prova prima a posizionare l'anteprima a sinistra dello Spotlight per non coprirlo
+                    if (spotLeftOffsetDip - targetWidth - 16 >= 0)
+                    {
+                        leftOffsetDip = spotLeftOffsetDip - targetWidth - 16;
+                        topOffsetDip = clampedSpotTop;
+                    }
+                    // Altrimenti posiziona a destra dello Spotlight
+                    else if (spotLeftOffsetDip + spotWidthDip + targetWidth + 16 <= m.WorkWidthDip)
+                    {
+                        leftOffsetDip = spotLeftOffsetDip + spotWidthDip + 16;
+                        topOffsetDip = clampedSpotTop;
+                    }
                 }
             }
 
-            // Centra la finestra nell'area di lavoro del monitor attivo
-            this.Left = workLeft + (monitorWidth - targetWidth) / 2.0;
-            this.Top = workTop + (monitorHeight - targetHeight) / 2.0;
+            MonitorDpiHelper.PositionWindowOnMonitor(this, hwnd, m, leftOffsetDip, topOffsetDip, targetWidth, targetHeight, setSize: true);
         }
 
         private void PositionAndSizeWindow(PreviewModel model)
         {
-            GetActiveMonitorWorkArea(out double workLeft, out double workTop, out double monitorWidth, out double monitorHeight);
+            var m = GetActiveMonitorMetrics();
+            double monitorWidth = m.WorkWidthDip;
+            double monitorHeight = m.WorkHeightDip;
+            double layoutWidth = m.IsUltrawide ? m.EffectiveContentWidthDip : monitorWidth;
 
             if (model.IsFolder)
                 _currentCategory = PreviewCategory.Folder;
@@ -1556,7 +1545,7 @@ namespace AeroSpot.Worker
             {
                 double userW = Math.Clamp(persistentSize.Value.Width, 380, monitorWidth * 0.95);
                 double userH = Math.Clamp(persistentSize.Value.Height, 260, monitorHeight * 0.95);
-                PositionWindowRelative(userW, userH, workLeft, workTop, monitorWidth, monitorHeight);
+                PositionWindowRelative(userW, userH, m);
                 return;
             }
 
@@ -1565,7 +1554,7 @@ namespace AeroSpot.Worker
             {
                 double sessionW = Math.Clamp(sessionSize.Width, 380, monitorWidth * 0.95);
                 double sessionH = Math.Clamp(sessionSize.Height, 260, monitorHeight * 0.95);
-                PositionWindowRelative(sessionW, sessionH, workLeft, workTop, monitorWidth, monitorHeight);
+                PositionWindowRelative(sessionW, sessionH, m);
                 return;
             }
 
@@ -1578,8 +1567,8 @@ namespace AeroSpot.Worker
                 double ratio = (double)bmp.PixelWidth / bmp.PixelHeight;
                 bool isVertical = bmp.PixelHeight > bmp.PixelWidth;
 
-                // Contenuti verticali: limitati a 1/2 dello schermo in larghezza (max 50%)
-                double maxWidth = isVertical ? monitorWidth * 0.50 : monitorWidth * 0.82;
+                // Contenuti verticali: limitati a 1/2 di layoutWidth (EffectiveContentWidthDip su ultrawide)
+                double maxWidth = isVertical ? layoutWidth * 0.50 : monitorWidth * 0.82;
                 double maxHeight = monitorHeight * 0.82;
                 double minWidth = Math.Min(340, maxWidth);
                 double minHeight = Math.Min(240, maxHeight);
@@ -1615,8 +1604,8 @@ namespace AeroSpot.Worker
                     double ratio = vw / vh;
                     bool isVertical = vh > vw;
 
-                    // Contenuti verticali: limitati a 1/2 dello schermo in larghezza (max 50%)
-                    double maxWidth = isVertical ? monitorWidth * 0.50 : monitorWidth * 0.82;
+                    // Contenuti verticali: limitati a 1/2 di layoutWidth (EffectiveContentWidthDip su ultrawide)
+                    double maxWidth = isVertical ? layoutWidth * 0.50 : monitorWidth * 0.82;
                     double maxHeight = monitorHeight * 0.82;
                     double minWidth = Math.Min(340, maxWidth);
                     double minHeight = Math.Min(240, maxHeight);
@@ -1638,7 +1627,7 @@ namespace AeroSpot.Worker
                 }
                 else
                 {
-                    double maxWidth = monitorWidth * 0.80;
+                    double maxWidth = layoutWidth * 0.80;
                     double maxHeight = monitorHeight * 0.80;
                     double minWidth = Math.Min(480, maxWidth);
                     double minHeight = Math.Min(320, maxHeight);
@@ -1658,7 +1647,7 @@ namespace AeroSpot.Worker
                         // Landscape PDF (orizzontale) — +15% più ampia di default
                         double targetH = Math.Clamp(782, 520, monitorHeight * 0.94);
                         double availableH = targetH - 110;
-                        double targetW = Math.Clamp((availableH * ratio + 80) * 1.15 + extraSidebarWidth, 782 + extraSidebarWidth, monitorWidth * 0.96);
+                        double targetW = Math.Clamp((availableH * ratio + 80) * 1.15 + extraSidebarWidth, 782 + extraSidebarWidth, layoutWidth * 0.96);
                         targetWidth = targetW;
                         targetHeight = targetH;
                     }
@@ -1667,49 +1656,49 @@ namespace AeroSpot.Worker
                         // Portrait PDF (verticale, proporzione pagina es. A4) — +15% più ampia di default
                         double targetH = Math.Min(1104, monitorHeight * 0.96);
                         double availableH = targetH - 105;
-                        double targetW = Math.Clamp((availableH * ratio + 60) * 1.15 + extraSidebarWidth, 598 + extraSidebarWidth, monitorWidth * 0.85);
+                        double targetW = Math.Clamp((availableH * ratio + 60) * 1.15 + extraSidebarWidth, 598 + extraSidebarWidth, layoutWidth * 0.85);
                         targetWidth = targetW;
                         targetHeight = targetH;
                     }
                 }
                 else
                 {
-                    targetWidth = Math.Min(1104, monitorWidth * 0.90);
+                    targetWidth = Math.Min(1104, layoutWidth * 0.90);
                     targetHeight = Math.Min(828, monitorHeight * 0.90);
                 }
             }
             else if (model.Type == PreviewType.Text || model.Type == PreviewType.Markdown)
             {
-                targetWidth = Math.Min(820, monitorWidth * 0.70);
+                targetWidth = Math.Min(820, layoutWidth * 0.70);
                 targetHeight = Math.Min(600, monitorHeight * 0.75);
             }
             else if (model.Type == PreviewType.Spreadsheet)
             {
-                targetWidth = Math.Min(980, monitorWidth * 0.85);
+                targetWidth = Math.Min(980, layoutWidth * 0.85);
                 targetHeight = Math.Min(680, monitorHeight * 0.85);
             }
             else if (model.Type == PreviewType.Audio)
             {
-                targetWidth = 558;
+                targetWidth = Math.Min(558, layoutWidth * 0.90);
                 targetHeight = 408;
             }
             else if (model.Type == PreviewType.Stl3D)
             {
-                targetWidth = Math.Min(860, monitorWidth * 0.80);
+                targetWidth = Math.Min(860, layoutWidth * 0.80);
                 targetHeight = Math.Min(680, monitorHeight * 0.80);
             }
             else if (model.Type == PreviewType.Html)
             {
-                targetWidth = Math.Min(960, monitorWidth * 0.85);
+                targetWidth = Math.Min(960, layoutWidth * 0.85);
                 targetHeight = Math.Min(720, monitorHeight * 0.85);
             }
             else if (model.Type == PreviewType.Generic || model.Type == PreviewType.Error || model.IsFolder)
             {
-                targetWidth = 560;
+                targetWidth = Math.Min(560, layoutWidth * 0.90);
                 targetHeight = 380;
             }
 
-            PositionWindowRelative(targetWidth, targetHeight, workLeft, workTop, monitorWidth, monitorHeight);
+            PositionWindowRelative(targetWidth, targetHeight, m);
         }
 
 
@@ -3712,6 +3701,12 @@ namespace AeroSpot.Worker
                 }
                 catch { }
             }
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            _activeMonitorMetrics = MonitorDpiHelper.GetMonitorMetricsFromWindow(new WindowInteropHelper(this).Handle);
+            base.OnDpiChanged(oldDpi, newDpi);
         }
 
         protected override void OnActivated(EventArgs e)

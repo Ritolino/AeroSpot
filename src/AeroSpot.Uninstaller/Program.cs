@@ -12,8 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Disinstallatore Completo per AeroSpot")]
 [assembly: AssemblyCompany("Ritolino")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Ritolino")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 internal static class Program
 {

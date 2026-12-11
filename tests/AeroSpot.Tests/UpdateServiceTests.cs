@@ -411,5 +411,29 @@ namespace AeroSpot.Tests
                 try { Directory.Delete(tempRoot, recursive: true); } catch { }
             }
         }
+
+        [TestMethod]
+        public void ExtractMicroDescription_CleansMarkdownAndLimitsLength()
+        {
+            string md = "### Spotlight Graphite UI Redesign\r\n\r\n---\r\n- **Added** paginated [DOCX viewer](https://github.com/Ritolino/AeroSpot) with `DocumentPaginator`.\r\n- **Fixed** dark borders and header drag.\r\n- Extra fourth line\r\n- Fifth line omitted";
+            string clean = UpdateService.ExtractMicroDescription(md, maxLines: 3, maxChars: 280);
+
+            Assert.DoesNotContain("###", clean);
+            Assert.DoesNotContain("**", clean);
+            Assert.DoesNotContain("https://", clean);
+            Assert.DoesNotContain("Fifth line omitted", clean);
+            Assert.Contains("DOCX viewer", clean);
+            Assert.Contains("• Added paginated DOCX viewer with DocumentPaginator.", clean);
+        }
+
+        [TestMethod]
+        public void IsVersionSkipped_NormalizesVPrefixAndCase()
+        {
+            var cfg = new AeroSpot.Core.Config.AppConfig { SkippedUpdateVersion = "v2.1.0" };
+            Assert.IsTrue(UpdateService.IsVersionSkipped(cfg, "2.1.0"));
+            Assert.IsTrue(UpdateService.IsVersionSkipped(cfg, "V2.1.0"));
+            Assert.IsFalse(UpdateService.IsVersionSkipped(cfg, "2.2.0"));
+            Assert.IsFalse(UpdateService.IsVersionSkipped(new AeroSpot.Core.Config.AppConfig(), "2.1.0"));
+        }
     }
 }

@@ -1075,6 +1075,40 @@ namespace AeroSpot.Core.Search
             }
         }
 
+        /// <summary>
+        /// Rilascia la memoria heap/cache interna di SQLite e svuota i pool di connessioni.
+        /// </summary>
+        public void ShrinkMemory()
+        {
+            lock (_lock)
+            {
+                try
+                {
+                    if (_connection != null && _connection.State == System.Data.ConnectionState.Open)
+                    {
+                        using var cmd = _connection.CreateCommand();
+                        cmd.CommandText = "PRAGMA shrink_memory;";
+                        cmd.ExecuteNonQuery();
+                    }
+                    else if (File.Exists(_dbPath))
+                    {
+                        using var conn = new SqliteConnection(_connectionString);
+                        conn.Open();
+                        using var cmd = conn.CreateCommand();
+                        cmd.CommandText = "PRAGMA shrink_memory;";
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                catch { }
+            }
+
+            try
+            {
+                SqliteConnection.ClearAllPools();
+            }
+            catch { }
+        }
+
         public void Dispose()
         {
             lock (_lock)

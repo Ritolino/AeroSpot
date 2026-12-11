@@ -23,7 +23,7 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
 
 | Edition | Recommended For | Key Characteristics | Download Link |
 | :--- | :--- | :--- | :--- |
-| **🪟 Windows Installer (.exe)** | Everyday users *(v2.0.0)* | Classic zero-UAC installer with free folder/drive selection, `%LOCALAPPDATA%\AeroSpot\` user data, 100% clean uninstall, silent 1-click `/SILENT` updates, and automatic non-destructive `v1.x` `Data\` migration | [**Download AeroSpot Setup (v2.0.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.0.0/AeroSpot-Setup-v2.0.0-win-x64.exe) |
+| **🪟 Windows Installer (.exe)** | Everyday users *(v2.1.0)* | Classic zero-UAC installer with free folder/drive selection, `%LOCALAPPDATA%\AeroSpot\` user data, 100% clean uninstall, silent 1-click `/SILENT` updates, and automatic non-destructive `v1.x` `Data\` migration | [**Download AeroSpot Setup (v2.1.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.1.0/AeroSpot-Setup-v2.1.0-win-x64.exe) |
 
 ---
 
@@ -31,7 +31,7 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
 
 - **🔒 100% Private, Zero Telemetry & Zero Admin (No UAC):** All search queries, SQLite indexing, and file previews run strictly offline on your machine with zero listening sockets and zero analytics. Writes stay strictly inside your user profile (`HKCU`, `%LOCALAPPDATA%\AeroSpot`, or local `Data\` in portable mode). Network calls occur only on explicit user demand (GitHub Releases update check or optional AI model download).
 - **⚡ Ultra-Lightweight (< 10 MB Private Bytes) & Zero CPU Idle (0.0%):**
-  - **AeroSpot Host:** Pure native Win32 background coordinator (~7–8 MB Private Bytes at rest, 0.00%–0.05% CPU, zero WPF/WinForms dependencies) managing global keyboard hooks and a **native Win32 Dark Mode tray menu**.
+  - **AeroSpot Host:** Pure native Win32 background coordinator (~7–8 MB Private Bytes at rest, 0.00%–0.05% CPU, zero WPF/WinForms dependencies) managing global keyboard hooks, **Per-Monitor DPI v2** awareness across 4K/mixed-DPI displays, and a **native Win32 Dark Mode tray menu**.
   - **AeroSpot Worker:** High-performance pure-WPF UI engine styled with the **Spotlight Graphite** design system (neutral `#141414`/`#1E1E1E` surfaces, `#0284C7`/`#38BDF8` accents, animated 3-tab Settings header, custom Toggle Switches, and unified Dark Context Menus); spawned on demand and automatically exits after 30s idle (or shrinks to ~3.8–9.5 MB Working Set via `EmptyWorkingSet` in *Keep-Warm* mode).
   - **AeroSpot Tools:** Ephemeral satellite process for DirectML DirectX 12 GPU AI background removal and Explorer multi-file batch tools (0 MB at rest).
 - **🚀 Instant Spotlight Search (`Alt + Space`):**
@@ -44,10 +44,10 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
   - Works natively inside **File Explorer** (with Windows 11 multi-tab active tab resolution), on the **Desktop**, in Spotlight results, and inside **Open / Save / Attach dialogs (`#32770`)** of external apps via UI Automation with zero DLL injection.
   - **DWM Cloaking Anti-Flicker & Contextual Layering:** Zero ghost frames, arrow-key folder navigation matching Explorer sort order, manual **90° rotation (`⟳`)** with dynamic window aspect-ratio adaptation, universal **`R`** view/zoom reset, and optional *Always on top*.
   - **High-Speed Native Google PDFium Engine (`Docnet.Core`):** Sub-50ms PDF preview with continuous vertical scroll, left thumbnail sidebar, 60 FPS cursor-anchored zoom, hand panning when zoomed, and **0 MB** external browser subprocesses (no `msedgewebview2.exe`).
-  - **Zero-Office Native Document & Spreadsheet Viewers:** Native ~5–15 ms readers for `.docx`/`.docm`/`.dotx`/`.odt`, `.rtf`, `.xlsx`/`.xlsm`/`.xltx`, and `.html`/`.htm` with 1-click PDF export and zero zombie `WINWORD.EXE` processes.
+  - **Zero-Office Native Paginated Word & Document Viewers:** Native OpenXML paginated viewer (`DocumentPaginator`) for `.docx`/`.docm`/`.dotx` rendering distinct white sheets with shadows, thumbnail sidebar, zoom/pan, and `R` reset (plus native `.odt`, `.rtf`, `.xlsx`/`.xlsm`/`.xltx`, and `.html`/`.htm` viewers) with 1-click PDF export and zero zombie `WINWORD.EXE` processes.
   - **Smooth Video Player, 33 RPM Vinyl Audio & Interactive 3D Viewer:** Universal video playback with 60x transparent FFmpeg stereo AAC remuxing for AC-3/DTS/TrueHD, animated vinyl turntable for audio, interactive 60 FPS 3D `.stl`/`.3mf` viewer, Camera RAW embedded JPEG extraction, and SVG vector rendering.
 - **🛠 Explorer Batch Tools (`Shift + Right-click`) & AI Tools:** Merge multiple PDFs (`PDFsharp`), combine images into a multi-page PDF, batch convert JPG/PNG/MP4/MP3/WAV, and remove image backgrounds offline on GPU DirectX 12 (`RMBG-1.4` / `u2netp` fallback).
-- **🔄 1-Click Auto-Updater & Dual-Language UI (IT / EN):** GitHub Releases HTTPS checks with SHA-256 verification against `SHA256SUMS.txt` and live IT/EN language switching without restarting.
+- **🔄 Interactive Auto-Updater & Dual-Language UI (IT / EN):** GitHub Releases HTTPS checks with release summary card (*Update now / Remind me later / Skip this version*), SHA-256 verification against `SHA256SUMS.txt`, and live IT/EN language switching without restarting.
 
 ---
 

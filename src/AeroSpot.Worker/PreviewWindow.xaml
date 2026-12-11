@@ -10,6 +10,7 @@
         Background="Transparent" ShowInTaskbar="False"
         Focusable="True"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto" RenderOptions.ClearTypeHint="Enabled"
         PreviewKeyDown="Window_PreviewKeyDown"
         PreviewMouseWheel="Window_PreviewMouseWheel">
 
@@ -221,7 +222,7 @@
         </Border.Effect>
 
         <!-- Finestra principale AeroSpot Preview con bordo coerente per sfondi scuri e angoli arrotondati -->
-        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1.2" CornerRadius="10">
+        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1" CornerRadius="10">
             <Grid>
                 <!-- Contenuto con angoli arrotondati e ritaglio -->
                 <Grid ClipToBounds="True">
