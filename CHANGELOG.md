@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.1.0] — 2026-12-11 (Paginated Word Viewer, Per-Monitor DPI v2 & Interactive Updates)
+
+### Added
+- **Native Paginated `.docx` QuickLook Viewer (`DocxRichDocument.cs`, `DocxRichParser.cs`, `IPaginatedDocumentSession.cs`, `DocxFlowDocumentBuilder.cs`, `DocxPaginatedSession.cs`, `PreviewLoader.cs`, `PreviewWindow.xaml.cs`):**
+  - Replaced plain-text Markdown approximation for `.docx`/`.docm`/`.dotx` with a native OpenXML→WPF `DocumentPaginator` pipeline rendering distinct white sheets with shadows (matching macOS QuickLook and PDF viewing), preserving theme/style fonts, sizes, bold/italic/underline/strikethrough, text/highlight colors, alignments, spacing, bulleted/numbered lists, merged/shaded tables, embedded images, explicit page breaks, A4/Letter/landscape geometry, header/footer margin notes, 144px thumbnail sidebar, zoom/pan, `R` view reset, and LRU 16-page caching — zero Office processes and zero external libraries.
+- **Interactive Update Check with GitHub Summary & Skip Version (`SettingsWindow`, `AppConfig.cs`, `UpdateService.cs`, `HostWindow.cs`, `LocalizationService.cs`):**
+  - Clicking *Check for Updates* now checks version availability first without auto-downloading; when an update exists, an interactive card shows the version, package size, and a cleaned GitHub release micro-description with 3 choices: **Update now**, **Remind me later**, or **Skip this version** (`AppConfig.SkippedUpdateVersion`, also respected by automatic startup checks).
+
+### Fixed
+- **Per-Monitor DPI v2 Crispness, 4K Previews & Multi-Resolution/Ultrawide Layout (`app.manifest`, `Win32.cs`, `Program.cs`, `MonitorDpiHelper.cs`, `MainWindow`, `PreviewWindow`, `SettingsWindow`, `FloatingNotificationWindow`, `DragGhostWindow`, `IconService.cs`, `PreviewLoader.cs`):**
+  - Added `PerMonitorV2` DPI awareness manifests (`app.manifest`) across `AeroSpot.Host`, `AeroSpot.Worker`, and `AeroSpot.Tools`, plus `Win32.TryEnablePerMonitorDpiV2()` at `Host` startup, eliminating DWM bitmap blurring on 4K displays and mixed-DPI multi-monitor setups.
+  - Introduced `MonitorDpiHelper` for physical-pixel `SetWindowPos` positioning on mixed-DPI virtual desktops, `OnDpiChanged` handling, responsive `SettingsWindow` sizing on scaled 1080p (`150%`) displays (preventing footer clipping), and `EffectiveContentWidthDip` clamping on 21:9/32:9 Ultrawide screens while keeping Spotlight (`MainWindow`) at a crisp fixed `680 DIP` width.
+  - Enabled `TextOptions.TextFormattingMode="Ideal"`, `ClearTypeHint="Enabled"`, `UseLayoutRounding="True"`, `SnapsToDevicePixels="True"`, and integer border thicknesses across all WPF windows.
+  - Converted all 5 built-in icons in `IconService` to frozen resolution-independent `DrawingImage` vectors and upgraded Shell icon extraction to `64×64` (`IShellItemImageFactory`) / `32×32` (`SHGFI_LARGEICON`) instead of `16×16`.
+  - Scaled `PreviewLoader` image decode cap dynamically (`2560 px` on 1080p/1440p up to `3840–4096 px` on 4K+) and PDFium render scale (`2.0x`–`3.0x`) to match the active monitor DPI.
+- **Worker Idle RAM Trim After Background Scans & Settings Close (`SqliteIndexDatabase.cs`, `LauncherViewModel.cs`, `App.xaml.cs`):**
+  - Added `SqliteIndexDatabase.ShrinkMemory()` (`PRAGMA shrink_memory` + `SqliteConnection.ClearAllPools()`), avoided repopulating Spotlight search results/icons when hidden after background crawls, and scheduled the 10-second `_ramGraceTimer` cleanup (`ShrinkMemory` + `IconService.TrimCache` + `GC.Collect` + `EmptyWorkingSet`) after `FileCrawler` scans, `RealtimeFolderWatcher` batches, `SettingsWindow` close, and `KeepWorkerWarm` boot.
+- **Settings Header Mini Logo Geometry (`SettingsWindow.xaml`):** Replaced the `36×36` `<Canvas>` path coordinates (whose bottom-right inner hypotenuse overlapped the outer edge and left an incomplete `L`-shaped bracket) with a `<Viewbox Width="36" Height="36">` containing a `320×320` `<Canvas>` scaled from `assets/app_icon.svg` using `EvenOdd` (`F0`) fill rules for uniform stroke thickness on both hollow triangles.
+
+---
+
 ## [2.0.0] — 2026-11-30 (Classic Zero-UAC Installer & Clean Uninstall)
 
 ### Added

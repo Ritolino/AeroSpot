@@ -9,7 +9,10 @@
         ShowInTaskbar="False"
         ShowActivated="False"
         SizeToContent="WidthAndHeight"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto"
+        RenderOptions.ClearTypeHint="Enabled">
 
     <Window.Resources>
         <ResourceDictionary>

@@ -40,7 +40,7 @@ namespace AeroSpot.Worker.Services
     /// Rappresenta una sessione attiva di visualizzazione PDF nativo.
     /// Mantiene le dimensioni e permette di renderizzare rapidamente qualsiasi pagina.
     /// </summary>
-    public sealed class PdfSession : IDisposable
+    public sealed class PdfSession : IPaginatedDocumentSession
     {
         private static readonly object _pdfiumGlobalLock = new();
         private readonly object _lock = new();

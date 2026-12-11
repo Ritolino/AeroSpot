@@ -34,6 +34,9 @@ namespace AeroSpot.Worker.ViewModels
         public bool EnableAsyncDebounce { get; set; }
 
         public event Action? SettingsRequested;
+        public event Action? BackgroundWorkCompleted;
+
+        public void ReleaseIdleDatabaseMemory() => _db.ShrinkMemory();
 
         public ObservableCollection<SearchResultItem> FilteredResults { get; } = new ObservableCollection<SearchResultItem>();
 
@@ -281,12 +284,9 @@ namespace AeroSpot.Worker.ViewModels
         {
             try
             {
-                _realtimeWatcher?.Dispose();
+                StopRealtimeWatcher();
                 _realtimeWatcher = new RealtimeFolderWatcher(_db);
-                _realtimeWatcher.ItemsChanged += () =>
-                {
-                    System.Windows.Application.Current?.Dispatcher.InvokeAsync(() => FilterResults(preserveSelection: true));
-                };
+                _realtimeWatcher.ItemsChanged += OnRealtimeItemsChanged;
             }
             catch (Exception ex)
             {
@@ -294,12 +294,35 @@ namespace AeroSpot.Worker.ViewModels
             }
         }
 
+        private void OnRealtimeItemsChanged()
+        {
+            try
+            {
+                _db.ShrinkMemory();
+            }
+            catch { }
+
+            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+            {
+                if (App.MainLauncherWindow?.IsVisible == true)
+                {
+                    FilterResults(preserveSelection: true);
+                }
+            });
+
+            BackgroundWorkCompleted?.Invoke();
+        }
+
         private void StopRealtimeWatcher()
         {
             try
             {
-                _realtimeWatcher?.Dispose();
-                _realtimeWatcher = null;
+                if (_realtimeWatcher != null)
+                {
+                    _realtimeWatcher.ItemsChanged -= OnRealtimeItemsChanged;
+                    _realtimeWatcher.Dispose();
+                    _realtimeWatcher = null;
+                }
             }
             catch { }
         }
@@ -357,7 +380,15 @@ namespace AeroSpot.Worker.ViewModels
                         AppLogger.Info($"LauncherViewModel: Avvio scansione completa indicizzazione (force={force})...");
                         var crawler = new FileCrawler(_db);
                         crawler.CrawlAll();
-                        System.Windows.Application.Current?.Dispatcher.InvokeAsync(() => FilterResults(preserveSelection: true));
+                        _db.ShrinkMemory();
+                        System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+                        {
+                            if (App.MainLauncherWindow?.IsVisible == true)
+                            {
+                                FilterResults(preserveSelection: true);
+                            }
+                        });
+                        BackgroundWorkCompleted?.Invoke();
                         AppLogger.Info("LauncherViewModel: Scansione completa completata con successo.");
                     }
                     catch (Exception ex)

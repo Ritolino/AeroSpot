@@ -42,7 +42,7 @@ namespace AeroSpot.Worker.Services
         public int PdfPageCount { get; set; }
         public double PdfWidth { get; set; }
         public double PdfHeight { get; set; }
-        public PdfSession? PdfSession { get; set; }
+        public IPaginatedDocumentSession? PdfSession { get; set; }
         public SpreadsheetModel? Spreadsheet { get; set; }
         public StlModel? StlModel { get; set; }
         public string? TextContent { get; set; }
@@ -295,7 +295,7 @@ namespace AeroSpot.Worker.Services
                             bitmap.CacheOption = BitmapCacheOption.OnLoad;
                             bitmap.StreamSource = stream;
 
-                            const int maxPreviewDimension = 2560;
+                            int maxPreviewDimension = MonitorDpiHelper.GetMaxPreviewDecodeDimension();
                             if (origWidth > maxPreviewDimension || origHeight > maxPreviewDimension)
                             {
                                 if (origWidth >= origHeight)
@@ -584,9 +584,39 @@ namespace AeroSpot.Worker.Services
                     return model;
                 }
 
-                // 4c. Gestione Documenti Word Nativi (.docx, .docm, .dotx) ad alte prestazioni (zero processi Office / aihost.exe)
+                // 4c. Gestione Documenti Word Nativi (.docx, .docm, .dotx) con paginazione fedele stile QuickLook macOS (zero Office / aihost.exe)
                 if (ext is ".docx" or ".docm" or ".dotx")
                 {
+                    var paginatedResult = await Task.Run<(IPaginatedDocumentSession? Session, DocxRichDocument? RichDoc, BitmapSource? FirstPage)>(() =>
+                    {
+                        var rich = DocxRichParser.Parse(path);
+                        if (rich == null) return (null, null, null);
+                        var session = DocxPaginatedSession.Open(path, rich, defaultScale: 2.0);
+                        if (session == null) return (null, rich, null);
+                        var firstPage = session.RenderPage(0);
+                        return (session, rich, firstPage);
+                    });
+
+                    if (paginatedResult.Session != null && paginatedResult.RichDoc != null)
+                    {
+                        var session = paginatedResult.Session;
+                        var rich = paginatedResult.RichDoc;
+                        model.Type = PreviewType.Pdf;
+                        model.PdfSession = session;
+                        model.PdfPageCount = session.PageCount;
+                        model.PdfWidth = session.OriginalWidth;
+                        model.PdfHeight = session.OriginalHeight;
+                        model.Image = paginatedResult.FirstPage;
+
+                        string pagesLabel = LocalizationService.Get("Preview_Pages_Count");
+                        string wordCountLabel = LocalizationService.Get("Preview_Word_Count");
+                        model.Subtitle = $"Word Document ({session.PageCount} {pagesLabel}) • {sizeText} • {rich.WordCount} {wordCountLabel}";
+                        model.DetailsText = $"Format: {ext.ToUpperInvariant().TrimStart('.')} • {session.PageCount} {pagesLabel} • {rich.WordCount} {wordCountLabel} • {LocalizationService.Get("Preview_Modified_Label")}: {FormatDate(fileInfo.LastWriteTime)}";
+                        model.FooterText = $"{session.PageCount} {pagesLabel} • {rich.WordCount} {wordCountLabel} • {LocalizationService.Get("Preview_Modified_Label")}: {FormatDate(fileInfo.LastWriteTime)}";
+                        return model;
+                    }
+
+                    // Fallback al lettore Markdown leggero se il rendering paginato non riesce su un file particolare
                     var docxData = await Task.Run(() => DocxReader.ReadDocx(path));
                     if (docxData != null)
                     {

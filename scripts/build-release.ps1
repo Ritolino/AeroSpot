@@ -50,7 +50,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
         $Version = $propsXml.Project.PropertyGroup.Version
     }
     if ([string]::IsNullOrWhiteSpace($Version)) {
-        $Version = "2.0.0"
+        $Version = "2.1.0"
     }
 }
 $dotnet = "dotnet"

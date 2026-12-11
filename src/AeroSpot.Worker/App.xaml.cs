@@ -122,6 +122,10 @@ namespace AeroSpot.Worker
                 _mainWindow.PreviewRequested += (path) => ShowPreviewWindow(path, isFromSpotlight: true);
                 _mainWindow.PreviewScrollRequested += (delta) => _previewWindow?.ScrollContent(delta);
                 _mainWindow.SettingsRequested += ShowSettingsWindow;
+                if (_mainWindow.ViewModel != null)
+                {
+                    _mainWindow.ViewModel.BackgroundWorkCompleted += OnBackgroundWorkCompleted;
+                }
 
                 // Inizializza la finestra di QuickLook Preview
                 _previewWindow = new PreviewWindow();
@@ -144,7 +148,7 @@ namespace AeroSpot.Worker
                 };
                 _previewWindow.FileLaunched += (path) =>
                 {
-                    _mainWindow?.ViewModel.RecordRecentItem(path);
+                    _mainWindow?.ViewModel?.RecordRecentItem(path);
                 };
 
                 if (Array.Exists(e.Args, a => string.Equals(a, "--benchmark-cold-start", StringComparison.OrdinalIgnoreCase)))
@@ -169,6 +173,7 @@ namespace AeroSpot.Worker
                     {
                         try
                         {
+                            _mainWindow?.ViewModel?.ReleaseIdleDatabaseMemory();
                             IconService.TrimCache();
                             GC.Collect(2, GCCollectionMode.Forced, true, true);
                             GC.WaitForPendingFinalizers();
@@ -194,6 +199,10 @@ namespace AeroSpot.Worker
                 else
                 {
                     await _ipcClient.SendMessageAsync(new IpcMessage(IpcMessageType.WorkerReady, $"PID={Process.GetCurrentProcess().Id}"));
+                    if (_config.KeepWorkerWarm)
+                    {
+                        ScheduleRamGraceTrim();
+                    }
                 }
             }
             catch (Exception ex)
@@ -284,14 +293,27 @@ namespace AeroSpot.Worker
                 _mainWindow.Hide();
             }
             CheckIdleCountdown();
+            ScheduleRamGraceTrim();
+        }
 
-            bool any = (_mainWindow != null && _mainWindow.IsVisible) 
+        private void OnBackgroundWorkCompleted()
+        {
+            if (!IsShuttingDown)
+            {
+                Dispatcher.InvokeAsync(ScheduleRamGraceTrim);
+            }
+        }
+
+        private void ScheduleRamGraceTrim()
+        {
+            if (IsShuttingDown || _ramGraceTimer == null) return;
+            bool any = (_mainWindow != null && _mainWindow.IsVisible)
                 || (_previewWindow != null && _previewWindow.IsPreviewVisible)
                 || (_settingsWindow != null && _settingsWindow.IsVisible);
             if (!any)
             {
-                _ramGraceTimer?.Stop();
-                _ramGraceTimer?.Start();
+                _ramGraceTimer.Stop();
+                _ramGraceTimer.Start();
             }
         }
 
@@ -328,8 +350,7 @@ namespace AeroSpot.Worker
             }
 
             // Avvia periodo di grazia di 10 secondi per consentire navigazione rapida senza riallocazioni
-            _ramGraceTimer?.Stop();
-            _ramGraceTimer?.Start();
+            ScheduleRamGraceTrim();
 
             CheckIdleCountdown();
         }
@@ -355,16 +376,47 @@ namespace AeroSpot.Worker
                 _settingsWindow.ConfigSaved += OnConfigSaved;
                 _settingsWindow.IsVisibleChanged += (s, ev) =>
                 {
-                    if (!_settingsWindow.IsVisible) CheckIdleCountdown();
+                    if (!_settingsWindow.IsVisible)
+                    {
+                        CheckIdleCountdown();
+                        ScheduleRamGraceTrim();
+                    }
                 };
             }
 
             _settingsWindow.ResetStatusMessage();
             _settingsWindow.ReloadSettings();
-            _settingsWindow.Show();
-            _settingsWindow.Activate();
+
+            var metrics = MonitorDpiHelper.GetMonitorMetricsFromCursor();
+            var bounds = MonitorDpiHelper.ComputeSettingsBounds(metrics);
+            _settingsWindow.Width = bounds.WidthDip;
+            _settingsWindow.Height = bounds.HeightDip;
 
             IntPtr hWnd = new System.Windows.Interop.WindowInteropHelper(_settingsWindow).EnsureHandle();
+            MonitorDpiHelper.PositionWindowOnMonitor(
+                _settingsWindow,
+                hWnd,
+                metrics,
+                bounds.LeftOffsetDip,
+                bounds.TopOffsetDip,
+                bounds.WidthDip,
+                bounds.HeightDip,
+                setSize: true);
+
+            _settingsWindow.Show();
+
+            // Re-assert position and size after Show() in case a mixed-DPI transition shifted the window
+            MonitorDpiHelper.PositionWindowOnMonitor(
+                _settingsWindow,
+                hWnd,
+                metrics,
+                bounds.LeftOffsetDip,
+                bounds.TopOffsetDip,
+                bounds.WidthDip,
+                bounds.HeightDip,
+                setSize: true);
+
+            _settingsWindow.Activate();
             Win32.SetForegroundWindow(hWnd);
         }
 
@@ -579,6 +631,10 @@ namespace AeroSpot.Worker
             {
                 _ramGraceTimer?.Stop();
                 _idleTimer?.Stop();
+                if (_mainWindow?.ViewModel != null)
+                {
+                    _mainWindow.ViewModel.BackgroundWorkCompleted -= OnBackgroundWorkCompleted;
+                }
                 _mainWindow?.ViewModel?.Dispose();
                 _previewWindow?.HidePreview();
                 _settingsWindow?.Hide();
@@ -596,6 +652,10 @@ namespace AeroSpot.Worker
             try
             {
                 _ramGraceTimer?.Stop();
+                if (_mainWindow?.ViewModel != null)
+                {
+                    _mainWindow.ViewModel.BackgroundWorkCompleted -= OnBackgroundWorkCompleted;
+                }
                 _mainWindow?.ViewModel?.Dispose();
                 _previewWindow?.HidePreview();
                 _settingsWindow?.Hide();

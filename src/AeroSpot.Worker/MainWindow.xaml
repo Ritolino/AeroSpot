@@ -9,6 +9,9 @@
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False"
         Topmost="True" Focusable="True"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto"
+        RenderOptions.ClearTypeHint="Enabled"
         PreviewMouseWheel="Window_PreviewMouseWheel"
         PreviewKeyDown="Window_PreviewKeyDown">
     
@@ -43,7 +46,7 @@
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="BorderThickness" Value="1.8"/>
+                                    <Condition Property="BorderThickness" Value="2"/>
                                 </MultiTrigger.Conditions>
                                 <Setter TargetName="Bd" Property="Background" Value="#0EA5E9"/>
                             </MultiTrigger>
@@ -144,7 +147,7 @@
             <DropShadowEffect BlurRadius="30" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.42" />
         </Border.Effect>
         <!-- Finestra principale AeroSpot con bordo ad alto contrasto per sfondi scuri -->
-        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1.2" CornerRadius="10">
+        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1" CornerRadius="10">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" /> <!-- Search Box -->

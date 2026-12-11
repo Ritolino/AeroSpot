@@ -23,7 +23,7 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
 
 | Edizione | Per chi è consigliata | Caratteristiche Principali | Download |
 | :--- | :--- | :--- | :--- |
-| **🪟 Installer Windows (.exe)** | Utenti quotidiani *(v2.0.0)* | Installer classico zero-UAC con scelta libera di cartella/disco, dati utente in `%LOCALAPPDATA%\AeroSpot\`, disinstallazione pulita al 100%, aggiornamenti silenziosi 1-clic `/SILENT` e migrazione automatica non distruttiva da `v1.x` `Data\` | [**Scarica AeroSpot Setup (v2.0.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.0.0/AeroSpot-Setup-v2.0.0-win-x64.exe) |
+| **🪟 Installer Windows (.exe)** | Utenti quotidiani *(v2.1.0)* | Installer classico zero-UAC con scelta libera di cartella/disco, dati utente in `%LOCALAPPDATA%\AeroSpot\`, disinstallazione pulita al 100%, aggiornamenti silenziosi 1-clic `/SILENT` e migrazione automatica non distruttiva da `v1.x` `Data\` | [**Scarica AeroSpot Setup (v2.1.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.1.0/AeroSpot-Setup-v2.1.0-win-x64.exe) |
 
 ---
 
@@ -31,7 +31,7 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
 
 - **🔒 100% Privata, Zero Telemetria e Zero Privilegi Admin (No UAC):** Tutte le ricerche, l'indicizzazione SQLite e le anteprime file avvengono rigorosamente offline in locale senza socket in ascolto né telemetria. Tutte le scritture restano confinate al profilo utente (`HKCU`, `%LOCALAPPDATA%\AeroSpot` o cartella locale `Data\` in modalità portable). Connessioni di rete solo su richiesta esplicita (controllo update GitHub Releases o download modello AI al primo utilizzo).
 - **⚡ Ultra-Leggera (< 10 MB Private Bytes) e Zero CPU Idle (0.0%):**
-  - **AeroSpot Host:** Coordinatore Win32 puro residente (~7–8 MB Private Bytes a riposo, 0.00%–0.05% CPU, zero dipendenze WPF/WinForms) per hook tastiera globali e **Tray Menu Dark nativo Win32**.
+  - **AeroSpot Host:** Coordinatore Win32 puro residente (~7–8 MB Private Bytes a riposo, 0.00%–0.05% CPU, zero dipendenze WPF/WinForms) per hook tastiera globali, supporto **Per-Monitor DPI v2** nitido su schermi 4K/multi-DPI e **Tray Menu Dark nativo Win32**.
   - **AeroSpot Worker:** Motore grafico WPF puro con design system **Spotlight Graphite** (superfici neutre `#141414`/`#1E1E1E`, accenti `#0284C7`/`#38BDF8`, header Impostazioni animato a 3 tab, Toggle Switch personalizzati e ContextMenu scuri unificati); avviato su richiesta, si chiude dopo 30s di inattività (o rilascia la RAM a ~3.8–9.5 MB Working Set con `EmptyWorkingSet` in modalità *Keep-Warm*).
   - **AeroSpot Tools:** Processo satellite effimero per inferenza AI DirectML DirectX 12 GPU e strumenti batch Explorer (0 MB a riposo).
 - **🚀 Ricerca Istantanea Spotlight (`Alt + Spazio`):**
@@ -44,10 +44,10 @@ AeroSpot è distribuito come pacchetto Self-Contained ReadyToRun `.NET 10` senza
   - Funziona nativamente in **Esplora Risorse** (con risoluzione della scheda attiva su Windows 11 multi-tab), sul **Desktop**, nei risultati di Spotlight e nei **dialoghi Apri / Salva / Allega (`#32770`)** di app terze tramite UI Automation senza DLL injection.
   - **DWM Cloaking Anti-Flicker & Navigazione Frecce:** Zero flash nero o frame fantasma, frecce direzionali sincronizzate con l'ordine di Explorer, **rotazione manuale 90° (`⟳`)** con adattamento finestra, scorciatoia universale **`R`** per reset vista/zoom e opzione *Sempre in primo piano*.
   - **Motore PDF Nativo Google PDFium (`Docnet.Core`):** Apertura sub-50ms con scorrimento verticale continuo, barra laterale miniature, zoom a 60 FPS ancorato al puntatore, pan a manina solo su documento zoommato e **0 MB** di processi browser esterni (niente `msedgewebview2.exe`).
-  - **Lettori Documenti & Fogli di Calcolo Zero-Office:** Lettori nativi ~5–15 ms per `.docx`/`.docm`/`.dotx`/`.odt`, `.rtf`, `.xlsx`/`.xlsm`/`.xltx` e `.html`/`.htm` con esportazione PDF 1-clic e zero processi zombie `WINWORD.EXE`.
+  - **Lettori Documenti Impaginati & Fogli di Calcolo Zero-Office:** Visualizzatore nativo OpenXML impaginato (`DocumentPaginator`) per `.docx`/`.docm`/`.dotx` con fogli bianchi con ombra, barra miniature, zoom/pan e reset `R` (oltre ai lettori nativi per `.odt`, `.rtf`, `.xlsx`/`.xlsm`/`.xltx` e `.html`/`.htm`) con esportazione PDF 1-clic e zero processi zombie `WINWORD.EXE`.
   - **Player Video Fluido, Giradischi Audio 33 Giri & Viewer 3D:** Riproduzione video universale con remux trasparente FFmpeg a 60x in AAC stereo per tracce AC-3/DTS/TrueHD, giradischi animato per audio, viewer 3D `.stl`/`.3mf` a 60 FPS, estrazione JPEG da foto RAW e SVG vettoriali.
 - **🛠 Strumenti Batch Explorer (`Shift + Tasto destro`) & AI Locale:** Unione più PDF (`PDFsharp`), immagini in PDF multi-pagina, conversioni in blocco JPG/PNG/MP4/MP3/WAV e rimozione sfondo AI offline su GPU DirectX 12 (`RMBG-1.4` / fallback `u2netp`).
-- **🔄 Auto-Updater 1-Clic & Interfaccia Bilingue (IT / EN):** Verifica HTTPS su GitHub Releases con controllo crittografico SHA-256 contro `SHA256SUMS.txt` e cambio lingua istantaneo senza riavvio.
+- **🔄 Auto-Updater Interattivo & Interfaccia Bilingue (IT / EN):** Verifica HTTPS su GitHub Releases con scheda riepilogo (*Aggiorna ora / Ricordamelo dopo / Salta questa versione*), controllo crittografico SHA-256 contro `SHA256SUMS.txt` e cambio lingua istantaneo senza riavvio.
 
 ---
 

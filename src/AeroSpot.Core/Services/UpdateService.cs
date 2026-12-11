@@ -634,6 +634,70 @@ if ($PSCommandPath -and (Test-Path $PSCommandPath)) {{ Remove-Item -Path $PSComm
         }
 
         /// <summary>
+        /// Verifica se una versione specifica è stata contrassegnata dall'utente come saltata.
+        /// </summary>
+        public static bool IsVersionSkipped(AppConfig? config, string? latestVersion)
+        {
+            if (config == null || string.IsNullOrWhiteSpace(config.SkippedUpdateVersion) || string.IsNullOrWhiteSpace(latestVersion))
+            {
+                return false;
+            }
+
+            string skipped = config.SkippedUpdateVersion.Trim().TrimStart('v', 'V');
+            string latest = latestVersion.Trim().TrimStart('v', 'V');
+            return string.Equals(skipped, latest, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Estrae un riepilogo leggibile (max poche righe) dalle note di rilascio Markdown di GitHub.
+        /// </summary>
+        public static string ExtractMicroDescription(string? releaseNotes, int maxLines = 4, int maxChars = 280)
+        {
+            if (string.IsNullOrWhiteSpace(releaseNotes))
+            {
+                return string.Empty;
+            }
+
+            var lines = releaseNotes.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            var cleanLines = new System.Collections.Generic.List<string>();
+
+            foreach (var raw in lines)
+            {
+                string line = raw.Trim();
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                if (line.All(c => c == '-' || c == '=' || c == '_')) continue;
+
+                // Rimuove prefissi markdown (#, ##, ###)
+                line = line.TrimStart('#').Trim();
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                // Normalizza link markdown [testo](url) -> testo
+                line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\([^)]+\)", "$1");
+                // Rimuove formattazioni inline (**testo**, `codice`)
+                line = line.Replace("**", string.Empty).Replace("__", string.Empty).Replace("`", string.Empty).Trim();
+
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                if (line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal))
+                {
+                    line = "• " + line[2..].Trim();
+                }
+
+                cleanLines.Add(line);
+                if (cleanLines.Count >= maxLines) break;
+            }
+
+            if (cleanLines.Count == 0) return string.Empty;
+
+            string joined = string.Join(Environment.NewLine, cleanLines);
+            if (joined.Length > maxChars)
+            {
+                joined = joined[..maxChars].TrimEnd() + "…";
+            }
+            return joined;
+        }
+
+        /// <summary>
         /// Compatibilità legacy: applica un aggiornamento locale senza verificare SHA-256 esterno.
         /// </summary>
         public static void ApplyUpdate(string filePath, Action? onShutdownRequested = null)

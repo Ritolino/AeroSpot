@@ -5,10 +5,14 @@
         xmlns:loc="clr-namespace:AeroSpot.Worker.Localization"
         Title="{loc:Loc Settings_Title}"
         Width="708" Height="758"
-        WindowStartupLocation="CenterScreen"
+        MinWidth="560" MinHeight="460"
+        WindowStartupLocation="Manual"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="True" Topmost="True"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto"
+        RenderOptions.ClearTypeHint="Enabled">
 
     <Window.Resources>
         <!-- Converters -->
@@ -21,7 +25,7 @@
         <Border.Effect>
             <DropShadowEffect BlurRadius="30" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.42"/>
         </Border.Effect>
-        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1.2" CornerRadius="12">
+        <Border Background="{StaticResource BgWindowBrush}" BorderBrush="{StaticResource BorderWindowBrush}" BorderThickness="1" CornerRadius="12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -39,11 +43,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- Mini Logo -->
-                        <Canvas Grid.Column="0" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center">
-                            <Path Data="M 4,4 L 26,4 L 4,26 Z M 6,6 L 6,20 L 20,6 Z" Fill="{StaticResource AccentBrightBrush}" />
-                            <Path Data="M 32,32 L 10,32 L 32,10 Z M 28,28 L 28,14 L 14,28 Z" Fill="{StaticResource TextPrimaryBrush}" />
-                        </Canvas>
+                        <!-- Mini Logo (matching assets/app_icon.svg geometry) -->
+                        <Viewbox Grid.Column="0" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center">
+                            <Canvas Width="320" Height="320">
+                                <Path Data="F0 M 16,16 L 286,16 L 16,286 Z M 44,44 L 44,218 L 218,44 Z" Fill="{StaticResource AccentBrightBrush}" />
+                                <Path Data="F0 M 304,304 L 34,304 L 304,34 Z M 276,276 L 276,102 L 102,276 Z" Fill="{StaticResource TextPrimaryBrush}" />
+                            </Canvas>
+                        </Viewbox>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{loc:Loc Settings_Title}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="19" FontWeight="Bold"/>
@@ -380,6 +386,43 @@
                                             Content="{loc:Loc Settings_Updates_Btn_Notes}" Visibility="Collapsed" Height="28" Padding="10,0" FontSize="12"
                                             Click="BtnViewReleaseNotes_Click"/>
                                 </Grid>
+
+                                <!-- Pannello interattivo aggiornamento disponibile (nessun auto-download al check) -->
+                                <Border x:Name="BorderUpdateAvailableCard" Visibility="Collapsed"
+                                        Background="{StaticResource BgChromeBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1" CornerRadius="6" Margin="0,10,0,0" ClipToBounds="True">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="5,0,0,5"/>
+                                        <StackPanel Grid.Column="1" Margin="14,12">
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtUpdateCardTitle" Grid.Column="0" Text="" Foreground="{StaticResource AccentBrightBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="TxtUpdateCardSize" Grid.Column="1" Text="" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center"/>
+                                            </Grid>
+
+                                            <TextBlock x:Name="TxtUpdateCardNotes" Text="" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" LineHeight="18" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                <Button x:Name="BtnUpdateNow" Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="{loc:Loc Settings_Updates_Btn_UpdateNow}" Height="32" Padding="14,0" Margin="0,0,8,0"
+                                                        Click="BtnUpdateNow_Click"/>
+                                                <Button x:Name="BtnUpdateLater" Style="{StaticResource SecondaryButtonStyle}"
+                                                        Content="{loc:Loc Settings_Updates_Btn_Later}" Height="32" Padding="12,0" Margin="0,0,8,0"
+                                                        Click="BtnUpdateLater_Click"/>
+                                                <Button x:Name="BtnSkipUpdateVersion" Style="{StaticResource GhostButtonStyle}"
+                                                        Content="{loc:Loc Settings_Updates_Btn_Skip}" Height="32" Padding="12,0"
+                                                        Click="BtnSkipUpdateVersion_Click"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
 
                                 <!-- Testo Stato Verifica / Download -->
                                 <TextBlock x:Name="TxtUpdateStatus" Text="" Foreground="{StaticResource AccentBrightBrush}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>

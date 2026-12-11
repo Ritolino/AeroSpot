@@ -65,6 +65,7 @@ namespace AeroSpot.Core.Config
         public string UpdateCheckFrequency { get; set; } = "Startup"; // Startup, Daily, Weekly, Monthly, Manual
         public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
         public string LastKnownVersion { get; set; } = string.Empty;
+        public string? SkippedUpdateVersion { get; set; }
 
         // Customizable hotkeys
         public string SpotlightHotkeyText { get; set; } = "Alt + Space";

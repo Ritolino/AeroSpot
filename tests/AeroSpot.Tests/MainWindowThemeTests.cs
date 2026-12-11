@@ -172,9 +172,9 @@ namespace AeroSpot.Tests
 
                     bool hasActiveHoverMultiTrigger = template.Triggers.OfType<MultiTrigger>().Any(mt =>
                         mt.Conditions.Any(c => c.Property == UIElement.IsMouseOverProperty && Equals(c.Value, true)) &&
-                        mt.Conditions.Any(c => c.Property == Control.BorderThicknessProperty && Equals(c.Value, new Thickness(1.8))));
+                        mt.Conditions.Any(c => c.Property == Control.BorderThicknessProperty && Equals(c.Value, new Thickness(2.0))));
                     Assert.IsTrue(hasActiveHoverMultiTrigger,
-                        "FilterPillButtonStyle must preserve accent background on hover when selected (BorderThickness=1.8).");
+                        "FilterPillButtonStyle must preserve accent background on hover when selected (BorderThickness=2).");
 
                     var reindexStyle = window.Resources["ReindexButtonStyle"] as Style;
                     Assert.IsNotNull(reindexStyle);
@@ -199,7 +199,7 @@ namespace AeroSpot.Tests
             Assert.AreEqual(ColorFromHex("#0284C7"), ((SolidColorBrush)btn.Background).Color, $"{btn.Name} active background mismatch.");
             Assert.AreEqual(ColorFromHex("#38BDF8"), ((SolidColorBrush)btn.BorderBrush).Color, $"{btn.Name} active border mismatch.");
             Assert.AreEqual(Colors.White, ((SolidColorBrush)btn.Foreground).Color, $"{btn.Name} active foreground mismatch.");
-            Assert.AreEqual(new Thickness(1.8), btn.BorderThickness, $"{btn.Name} active border thickness mismatch.");
+            Assert.AreEqual(new Thickness(2.0), btn.BorderThickness, $"{btn.Name} active border thickness mismatch.");
         }
 
         private static void AssertFilterPillInactive(Button btn)
