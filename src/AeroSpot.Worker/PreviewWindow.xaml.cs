@@ -1644,10 +1644,14 @@ namespace AeroSpot.Worker
                     double ratio = model.PdfWidth / model.PdfHeight;
                     if (ratio >= 1.0)
                     {
-                        // Landscape PDF (orizzontale) — +15% più ampia di default
-                        double targetH = Math.Clamp(782, 520, monitorHeight * 0.94);
-                        double availableH = targetH - 110;
-                        double targetW = Math.Clamp((availableH * ratio + 80) * 1.15 + extraSidebarWidth, 782 + extraSidebarWidth, layoutWidth * 0.96);
+                        // Landscape PDF / Slide (16:9, 4:3, ecc.) — dimensione allineata al foglio effettivo (zero margini vuoti)
+                        double pageDisplayWidth = Math.Clamp(model.PdfWidth * 1.25, 560, 920);
+                        double pageDisplayHeight = pageDisplayWidth * (model.PdfHeight / model.PdfWidth);
+
+                        // Chrome finestra: sidebar miniature (144) + padding orizzontale + scrollbar (~64 DIP)
+                        double targetW = Math.Clamp(pageDisplayWidth + extraSidebarWidth + 64.0, 680 + extraSidebarWidth, layoutWidth * 0.92);
+                        // Chrome verticale: header (~52) + footer (~32) + margini/spaziatura (~48 DIP)
+                        double targetH = Math.Clamp(pageDisplayHeight + 132.0, 520, monitorHeight * 0.88);
                         targetWidth = targetW;
                         targetHeight = targetH;
                     }
@@ -2810,27 +2814,14 @@ namespace AeroSpot.Worker
                                 activeFlowViewer = HtmlDocumentViewer;
                             }
 
-                            bool isFlowDocVerticalScroll = (e.Key == Key.Up || e.Key == Key.Down) && activeFlowViewer != null;
+                            bool isFlowDocFocused = activeFlowViewer != null && activeFlowViewer.IsKeyboardFocusWithin;
+                            bool isTextBoxFocused = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+                            bool isSpreadsheetFocused = SpreadsheetView != null &&
+                                                        SpreadsheetView.Visibility == Visibility.Visible &&
+                                                        SpreadsheetView.IsKeyboardFocusWithin;
+                            bool isPdfZoomed = PdfView != null && PdfView.Visibility == Visibility.Visible && _pdfScale > 1.01;
 
-                            if (isFlowDocVerticalScroll && activeFlowViewer != null)
-                            {
-                                if (!activeFlowViewer.IsKeyboardFocusWithin)
-                                {
-                                    var sv = FindVisualChild<ScrollViewer>(activeFlowViewer);
-                                    if (sv != null)
-                                    {
-                                        if (e.Key == Key.Down) sv.LineDown();
-                                        else sv.LineUp();
-                                    }
-                                    activeFlowViewer.Focus();
-                                    e.Handled = true;
-                                }
-                                break;
-                            }
-
-                            if (Keyboard.FocusedElement is not System.Windows.Controls.Primitives.TextBoxBase &&
-                                (SpreadsheetView == null || SpreadsheetView.Visibility != Visibility.Visible) &&
-                                !(PdfView != null && PdfView.Visibility == Visibility.Visible && _pdfScale > 1.01))
+                            if (ShouldNavigateExplorerOnArrowKey(e.Key, isFlowDocFocused, isTextBoxFocused, isSpreadsheetFocused, isPdfZoomed))
                             {
                                 NavigateExplorerSelection(delta);
                                 e.Handled = true;
@@ -2873,6 +2864,26 @@ namespace AeroSpot.Worker
             }
         }
 
+        internal static bool ShouldNavigateExplorerOnArrowKey(
+            Key key,
+            bool isFlowDocFocused,
+            bool isTextBoxFocused,
+            bool isSpreadsheetFocused,
+            bool isPdfZoomed)
+        {
+            if (isTextBoxFocused || isSpreadsheetFocused || isPdfZoomed)
+            {
+                return false;
+            }
+
+            if (isFlowDocFocused && (key == Key.Up || key == Key.Down))
+            {
+                return false;
+            }
+
+            return key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down;
+        }
+
         private void NavigateExplorerSelection(int delta)
         {
             string? nextPath = null;
@@ -2891,6 +2902,10 @@ namespace AeroSpot.Worker
             if (!string.IsNullOrEmpty(nextPath) &&
                 !string.Equals(nextPath, _currentFilePath, StringComparison.OrdinalIgnoreCase))
             {
+                if (this.IsActive)
+                {
+                    Keyboard.Focus(this);
+                }
                 _ = ShowPreviewForFileAsync(nextPath, isFromSpotlight: false);
             }
         }

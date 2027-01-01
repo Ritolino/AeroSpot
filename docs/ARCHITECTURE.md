@@ -102,12 +102,11 @@ Resolution order in `AeroSpot.Core.Config.AppDataPath`:
 
 ---
 
-## 6. Active Work (`v2.1.0` WIP) & Backlog
+## 6. Active Work (`v2.2.0` WIP) & Backlog
 
-### In Progress (`v2.1.0` WIP)
-- **Native Paginated `.docx` QuickLook Viewer (`DocxRichParser` + `DocxPaginatedSession`):** Renders `.docx`/`.docm`/`.dotx` as paginated white sheets (`72 DPI` normalized scale matching PDF) with OpenXML themes, styles, lists, tables, images, page breaks, 144px thumbnail sidebar, zoom/pan, and LRU cache without Microsoft Office.
-- **Interactive Update Check (No Auto-Download):** Clicking *Check for updates* in `SettingsWindow` runs `UpdateService.CheckForUpdatesAsync` only; if a release exists, displays version, asset size, and GitHub `ReleaseNotes` excerpt with 3 actions: **Update now** (SHA-256 + `/SILENT` update), **Remind me later**, or **Skip this version** (`AppConfig.SkippedUpdateVersion`, respected by startup auto-check until a newer tag ships).
-- **Settings Mini Logo Geometry:** Fixed `<Viewbox>`/`EvenOdd` (`F0`) scaling in `SettingsWindow.xaml` matching `assets/app_icon.svg`.
+### In Progress (`v2.2.0` WIP)
+- **Native Paginated PowerPoint QuickLook Viewer (`PptxRichParser`, `Ole2CompoundFile`/`PptBinaryParser`, `PptxPaginatedSession`):** Renders modern OpenXML (`.pptx`/`.ppsx`/`.potx`) and legacy binary OLE2 (`.ppt`/`.pps`/`.pot`) presentations as landscape/custom-aspect slide sheets (`72 DPI` normalized scale matching PDF/Word) with optimized compact landscape window framing, themes, backgrounds, positioned shapes, bullets, tables, embedded images, 144px thumbnail sidebar, zoom/pan, and LRU slide cache without Microsoft Office.
+- **Image Conversion to `.ico` (Planned for `v2.2.0`):** Add Windows Icon (`.ico`) as a target output format for image conversion (`AeroSpot.Tools` / Shell context menu).
 
 ### Unscheduled Backlog
 - **QuickLook:** Extended 3D (`.obj`, `.gltf`, `.glb` with wireframe/lighting); GFM tables & Mermaid in Markdown; archive tree preview (`.zip`, `.7z`, `.tar.gz`).

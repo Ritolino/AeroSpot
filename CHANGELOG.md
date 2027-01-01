@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.2.0] — 2027-01-01 (Native PowerPoint Viewer, Zero-PII Build Hardening & QuickLook Navigation Fixes)
+
+### Added
+- **Zero-PII Build Hardening, Metadata Cleanup & History Rewrite (`Directory.Build.props`, `assets/identita_grafica.jpeg`, `CHANGELOG.md`, Git history):**
+  - Added `<Deterministic>true</Deterministic>`, `<PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>`, `<ContinuousIntegrationBuild>`, and `<DebugType>none</DebugType>` in `Directory.Build.props`.
+  - Losslessly stripped the `APP11` (`C2PA`/`JUMBF`, `14.258` bytes) metadata segment from `assets/identita_grafica.jpeg` and replaced the last hardcoded local path reference in `CHANGELOG.md` with neutral wording.
+  - Rewrote and force-pushed Git history (`main`, `v1.0.0`–`v2.1.0`) to remove legacy local user path references (zero remaining hits verified).
+  - Built clean Zero-PII release binaries for `v2.2.0` under the hardened deterministic build settings; legacy binary assets from prior releases (`v1.7.0`, `v2.0.0`, `v2.1.0`) are retired in favor of `v2.2.0`.
+- **Native Paginated PowerPoint QuickLook Viewer (`PptxRichDocument.cs`, `PptxRichParser.cs`, `Ole2CompoundFile.cs`, `PptBinaryParser.cs`, `PptxPaginatedSession.cs`, `PreviewLoader.cs`):**
+  - Added native zero-Office slide rendering for both modern OpenXML (`.pptx`, `.ppsx`, `.potx`) and legacy OLE2 binary PowerPoint presentations (`.ppt`, `.pps`, `.pot`) reusing `IPaginatedDocumentSession` and `PdfView`, preserving slide aspect ratio (16:9 / 4:3), backgrounds, theme color schemes/fonts, positioned shapes, bullets, embedded images (`Pictures` / BLIP JPEG/PNG/DIB), tables, thumbnail sidebar, zoom/pan, `R` reset, and LRU slide caching.
+
+### Fixed
+- **QuickLook Arrow-Key Folder Navigation on Markdown/HTML/Spreadsheet (`PreviewWindow.xaml.cs`):**
+  - Removed automatic `ScrollViewer` scrolling and `activeFlowViewer.Focus()` capture on unfocused `MarkdownView`/`HtmlDocumentViewer` previews, and gated `SpreadsheetView` arrow-key capture on `IsKeyboardFocusWithin`, so arrow keys keep stepping through Explorer files until the user explicitly clicks inside the QuickLook viewer. Added `ShouldNavigateExplorerOnArrowKey` unit tests.
+- **Landscape QuickLook Window Sizing (`PreviewWindow.xaml.cs`):**
+  - Aligned default landscape window dimensions in `ResizeWindowForContent` for slides (`.pptx`, `.ppt`) and horizontal PDFs directly to `pageDisplayWidth` (`560..920 DIP`) + thumbnail sidebar/chrome, removing ~500 px of empty horizontal black space around wide presentations.
+
+---
+
 ## [2.1.0] — 2026-12-11 (Paginated Word Viewer, Per-Monitor DPI v2 & Interactive Updates)
 
 ### Added
@@ -130,7 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Automated Test Suite Cleanup & Alignment (`AeroSpot.Tests`):**
   - Removed obsolete COM `IPreviewHandler` tests (`PreviewHandler_CanInstantiateAndInitialize_WithSamplePdf`, `WithSampleRtf`, `WithDocx`) that spawned zombie `WINWORD.EXE -Embedding` processes during test runs, along with obsolete/duplicate test files (`MediaSeekingDiagnosticTests.cs`, `NovemberBugfixTests.cs`) after migrating unique coverage to `KeyboardHookManagerTests.cs`, `LauncherViewModelTests.cs`, and `LocalizationParityTests.cs`.
-  - Replaced all hardcoded personal paths (`E:\...`, `C:\Users\User\Downloads\...`) with deterministic self-contained fixtures in `%TEMP%` (synthetic 5-page PDFium PDF, landscape PDF, OpenXML `.xlsx`, embedded-JPEG `.arw`, `FFmpeg` AC-3 media clip) and added v1.6.1 UI regression coverage for 3D view reset/zoom clamp and PDF ScrollBar protection (`179/179` tests passing, `0` skipped, `0` `WINWORD.EXE` processes).
+  - Replaced all hardcoded local paths with deterministic self-contained fixtures in `%TEMP%` (synthetic 5-page PDFium PDF, landscape PDF, OpenXML `.xlsx`, embedded-JPEG `.arw`, `FFmpeg` AC-3 media clip) and added v1.6.1 UI regression coverage for 3D view reset/zoom clamp and PDF ScrollBar protection (`179/179` tests passing, `0` skipped, `0` `WINWORD.EXE` processes).
 
 ---
 

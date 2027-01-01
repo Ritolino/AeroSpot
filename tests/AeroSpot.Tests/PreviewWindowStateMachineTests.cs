@@ -103,5 +103,46 @@ namespace AeroSpot.Tests
                 }
             });
         }
+
+        [TestMethod]
+        public void ShouldNavigateExplorerOnArrowKey_OnlyYieldsToViewerWhenFocusedOrZoomed()
+        {
+            var arrows = new[]
+            {
+                System.Windows.Input.Key.Left,
+                System.Windows.Input.Key.Right,
+                System.Windows.Input.Key.Up,
+                System.Windows.Input.Key.Down
+            };
+
+            // 1. Unclicked Markdown/HTML/Spreadsheet/Text preview: all arrows navigate folder
+            foreach (var key in arrows)
+            {
+                Assert.IsTrue(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                    key, isFlowDocFocused: false, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: false),
+                    $"Expected {key} to navigate Explorer when no inner viewer has focus.");
+            }
+
+            // 2. Clicked Markdown/HTML FlowDocument: Up/Down scroll document, Left/Right still navigate files
+            Assert.IsFalse(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                System.Windows.Input.Key.Up, isFlowDocFocused: true, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: false));
+            Assert.IsFalse(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                System.Windows.Input.Key.Down, isFlowDocFocused: true, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: false));
+            Assert.IsTrue(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                System.Windows.Input.Key.Left, isFlowDocFocused: true, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: false));
+            Assert.IsTrue(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                System.Windows.Input.Key.Right, isFlowDocFocused: true, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: false));
+
+            // 3. Clicked TextBox / Spreadsheet / Zoomed PDF: arrows stay inside control
+            foreach (var key in arrows)
+            {
+                Assert.IsFalse(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                    key, isFlowDocFocused: false, isTextBoxFocused: true, isSpreadsheetFocused: false, isPdfZoomed: false));
+                Assert.IsFalse(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                    key, isFlowDocFocused: false, isTextBoxFocused: false, isSpreadsheetFocused: true, isPdfZoomed: false));
+                Assert.IsFalse(PreviewWindow.ShouldNavigateExplorerOnArrowKey(
+                    key, isFlowDocFocused: false, isTextBoxFocused: false, isSpreadsheetFocused: false, isPdfZoomed: true));
+            }
+        }
     }
 }

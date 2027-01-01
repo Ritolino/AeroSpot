@@ -209,5 +209,38 @@ namespace AeroSpot.Tests
             Assert.AreEqual(ColorFromHex("#A1A1A6"), ((SolidColorBrush)btn.Foreground).Color, $"{btn.Name} inactive foreground mismatch.");
             Assert.AreEqual(new Thickness(1.0), btn.BorderThickness, $"{btn.Name} inactive border thickness mismatch.");
         }
+
+        [TestMethod]
+        public void MainWindow_ResetResultsScroll_ResetsSelectionAndScroll()
+        {
+            StaTestRunner.Run(() =>
+            {
+                var window = new AeroSpot.Worker.MainWindow();
+                try
+                {
+                    Assert.IsNotEmpty(window.ViewModel.FilteredResults, "Dovrebbero esserci risultati nella lista.");
+
+                    window.ViewModel.MoveSelectionDown();
+                    window.ViewModel.MoveSelectionDown();
+                    Assert.AreEqual(1, window.ViewModel.SelectedIndex, "L'indice selezionato dovrebbe essere 1 dopo due frecce giù.");
+
+                    window.ViewModel.SearchText = string.Empty;
+                    window.SearchBox.Text = string.Empty;
+                    window.ViewModel.SelectedIndex = -1;
+                    window.ViewModel.SelectedItem = null;
+                    window.ResultsList.SelectedIndex = -1;
+                    window.ResetResultsScroll();
+
+                    Assert.AreEqual(-1, window.ViewModel.SelectedIndex, "Alla riapertura la selezione deve essere resettata a -1.");
+                    Assert.IsNull(window.ViewModel.SelectedItem, "Alla riapertura SelectedItem deve essere null.");
+                    Assert.AreEqual(-1, window.ResultsList.SelectedIndex, "ResultsList.SelectedIndex deve essere -1.");
+                }
+                finally
+                {
+                    window.ViewModel.Dispose();
+                    window.Hide();
+                }
+            });
+        }
     }
 }

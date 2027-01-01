@@ -1,11 +1,15 @@
 <Project>
   <PropertyGroup>
-    <Version>2.1.0</Version>
-    <AssemblyVersion>2.1.0.0</AssemblyVersion>
-    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.2.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
     <Product>AeroSpot</Product>
     <Company>Ritolino</Company>
     <Copyright>Copyright (c) 2026 Ritolino</Copyright>
     <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <DebugType>none</DebugType>
   </PropertyGroup>
 </Project>

@@ -690,6 +690,46 @@ namespace AeroSpot.Worker.Services
                     return model;
                 }
 
+                // 4f. Gestione Presentazioni PowerPoint Native (.pptx, .ppsx, .potx, .ppt, .pps, .pot) a slide paginati (zero Office / COM)
+                if (ext is ".pptx" or ".ppsx" or ".potx" or ".ppt" or ".pps" or ".pot")
+                {
+                    var pptxResult = await Task.Run<(IPaginatedDocumentSession? Session, PptxRichDocument? RichDoc, BitmapSource? FirstSlide)>(() =>
+                    {
+                        var rich = ext is ".ppt" or ".pps" or ".pot"
+                            ? PptBinaryParser.Parse(path)
+                            : PptxRichParser.Parse(path);
+                        if (rich == null) return (null, null, null);
+                        var session = PptxPaginatedSession.Open(path, rich, defaultScale: 1.5);
+                        if (session == null) return (null, rich, null);
+                        var firstSlide = session.RenderPage(0);
+                        return (session, rich, firstSlide);
+                    });
+
+                    if (pptxResult.Session != null && pptxResult.RichDoc != null)
+                    {
+                        var session = pptxResult.Session;
+                        model.Type = PreviewType.Pdf;
+                        model.PdfSession = session;
+                        model.PdfPageCount = session.PageCount;
+                        model.PdfWidth = session.OriginalWidth;
+                        model.PdfHeight = session.OriginalHeight;
+                        model.Image = pptxResult.FirstSlide;
+
+                        string pagesLabel = LocalizationService.Get("Preview_Pages_Count");
+                        model.Subtitle = $"PowerPoint Presentation ({session.PageCount} {pagesLabel}) • {sizeText}";
+                        model.DetailsText = $"Format: {ext.ToUpperInvariant().TrimStart('.')} • {session.PageCount} {pagesLabel} • {LocalizationService.Get("Preview_Modified_Label")}: {FormatDate(fileInfo.LastWriteTime)}";
+                        model.FooterText = $"{session.PageCount} {pagesLabel} • {LocalizationService.Get("Preview_Modified_Label")}: {FormatDate(fileInfo.LastWriteTime)}";
+                        return model;
+                    }
+
+                    // Fallback sicuro: non invocare mai COM PowerPoint su file corrotti o protetti
+                    model.Type = PreviewType.Generic;
+                    model.Subtitle = $"PowerPoint Presentation • {sizeText}";
+                    model.DetailsText = $"{LocalizationService.Get("Preview_NoViewer_Title", ext.ToUpperInvariant())}\n{LocalizationService.Get("Preview_Path_Label")}: {path}";
+                    model.FooterText = $"Format: {ext.ToUpperInvariant().TrimStart('.')} • {LocalizationService.Get("Preview_Modified_Label")}: {FormatDate(fileInfo.LastWriteTime)}";
+                    return model;
+                }
+
                 // 5. Gestione esclusione file .ai da PreviewHandler COM difettosi (evita schermata nera)
                 if (ext == ".ai")
                 {
@@ -702,7 +742,7 @@ namespace AeroSpot.Worker.Services
                 }
 
                 // 5a. Blocco esplicito formati Office legacy / non nativi per prevenire processi zombie COM
-                if (ext is ".doc" or ".dot" or ".xls" or ".ppt" or ".pptx")
+                if (ext is ".doc" or ".dot" or ".xls")
                 {
                     model.Type = PreviewType.Generic;
                     model.Subtitle = ext switch

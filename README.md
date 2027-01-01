@@ -23,7 +23,7 @@ AeroSpot is built as a Self-Contained ReadyToRun `.NET 10` package requiring zer
 
 | Edition | Recommended For | Key Characteristics | Download Link |
 | :--- | :--- | :--- | :--- |
-| **🪟 Windows Installer (.exe)** | Everyday users *(v2.1.0)* | Classic zero-UAC installer with free folder/drive selection, `%LOCALAPPDATA%\AeroSpot\` user data, 100% clean uninstall, silent 1-click `/SILENT` updates, and automatic non-destructive `v1.x` `Data\` migration | [**Download AeroSpot Setup (v2.1.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.1.0/AeroSpot-Setup-v2.1.0-win-x64.exe) |
+| **🪟 Windows Installer (.exe)** | Everyday users *(v2.2.0)* | Classic zero-UAC installer with free folder/drive selection, `%LOCALAPPDATA%\AeroSpot\` user data, 100% clean uninstall, silent 1-click `/SILENT` updates, and automatic non-destructive `v1.x` `Data\` migration | [**Download AeroSpot Setup (v2.2.0)**](https://github.com/Ritolino/AeroSpot/releases/download/v2.2.0/AeroSpot-Setup-v2.2.0-win-x64.exe) |
 
 ---
 

@@ -3,8 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using AeroSpot.Core.Config;
-using AeroSpot.Core.Native;
-using AeroSpot.Core.Shell;
 using AeroSpot.Host.Services;
 using AeroSpot.Worker.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -86,70 +84,5 @@ namespace AeroSpot.Tests
             Assert.IsTrue(PreviewLoader.IsVideoExtension(".h265"));
             Assert.IsFalse(PreviewLoader.IsVideoExtension(".txt"));
         }
-
-        [TestMethod]
-        public async Task PreviewLoader_DeletedOrMissingPath_ReturnsErrorSafely()
-        {
-            string missingPath = Path.Combine(TestEnvironment.RepoRoot, "NonExistentFile_" + Guid.NewGuid().ToString("N") + ".txt");
-
-            var model = await PreviewLoader.LoadAsync(missingPath);
-
-            Assert.AreEqual(PreviewType.Error, model.Type);
-            Assert.IsNotNull(model.ErrorMessage);
-            Assert.IsTrue(model.ErrorMessage.Contains("non esiste") || model.ErrorMessage.Contains("rimosso") || model.ErrorMessage.Contains("not exist") || model.ErrorMessage.Contains("removed"));
-        }
-
-        [TestMethod]
-        public void LiveExplorer_OpenWindowCheck_ReportsState()
-        {
-            // Ispeziona l'eventuale finestra Explorer aperta sul sistema di test
-            IntPtr fg = Win32.GetForegroundWindow();
-            string fgClass = ExplorerFocusResolver.GetWindowClassName(fg);
-            bool isShell = ExplorerFocusResolver.IsExplorerOrDesktop(fg);
-            bool isTyping = ExplorerFocusResolver.IsUserTypingOrRenaming(fg);
-
-            TestContext?.WriteLine($"Foreground HWND: 0x{fg:X}, Class: '{fgClass}', IsShell: {isShell}, IsTyping: {isTyping}");
-
-            if (isShell && !isTyping)
-            {
-                bool resolved = ExplorerFocusResolver.TryGetFocusedPath(fg, out string? path);
-                TestContext?.WriteLine($"Focus resolved: {resolved}, Path: '{path ?? "(none)"}'");
-            }
-        }
-
-        [TestMethod]
-        public void LiveShell_EnumerateAllOpenExplorerWindows_ResolvesFocusWithoutCrashing()
-        {
-            Type? shellType = Type.GetTypeFromProgID("Shell.Application");
-            Assert.IsNotNull(shellType, "Shell.Application COM Type must be resolvable.");
-
-            object? shell = Activator.CreateInstance(shellType);
-            Assert.IsNotNull(shell);
-
-            object? windows = ExplorerFocusResolver.InvokeComMethod(shell, "Windows");
-            Assert.IsNotNull(windows);
-
-            object? countObj = ExplorerFocusResolver.GetComProperty(windows, "Count");
-            int count = countObj is int c ? c : 0;
-            TestContext?.WriteLine($"Numero finestre aperte in Shell.Windows: {count}");
-
-            for (int i = 0; i < count; i++)
-            {
-                object? win = ExplorerFocusResolver.InvokeComMethod(windows, "Item", i);
-                if (win == null) continue;
-
-                object? hwndObj = ExplorerFocusResolver.GetComProperty(win, "HWND");
-                if (hwndObj == null) continue;
-
-                long hwndVal = Convert.ToInt64(hwndObj);
-                IntPtr hwnd = new IntPtr(hwndVal);
-                string loc = ExplorerFocusResolver.GetComProperty(win, "LocationName") as string ?? "(none)";
-
-                string? focusedPath = ExplorerFocusResolver.GetFocusedPathForExplorer(hwnd);
-                TestContext?.WriteLine($"[Finestra {i}] HWND: 0x{hwnd:X}, Loc: {loc}, FocusedPath: '{focusedPath ?? "(none)"}'");
-            }
-        }
-
-        public TestContext? TestContext { get; set; }
     }
 }

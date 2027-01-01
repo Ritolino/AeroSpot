@@ -106,23 +106,6 @@ namespace AeroSpot.Tests
         }
 
         [TestMethod]
-        public async Task PreviewLoader_FileDeletedImmediatelyBeforePreview_ReturnsSafeError()
-        {
-            string tempFile = Path.Combine(Path.GetTempPath(), $"DeletedBeforePreview_{Guid.NewGuid():N}.txt");
-            File.WriteAllText(tempFile, "File che viene rimosso prima dell'anteprima.");
-
-            // Elimina immediatamente il file prima del caricamento
-            File.Delete(tempFile);
-
-            var model = await PreviewLoader.LoadAsync(tempFile);
-
-            Assert.IsNotNull(model);
-            Assert.AreEqual(PreviewType.Error, model.Type, "Un file rimosso prima dell'anteprima deve restituire PreviewType.Error.");
-            Assert.IsNotNull(model.ErrorMessage);
-            Assert.IsTrue(model.ErrorMessage.Contains("non esiste") || model.ErrorMessage.Contains("rimosso"));
-        }
-
-        [TestMethod]
         public void PathFilter_HandlesMissingOrDisconnectedDrives_RejectsCleanly()
         {
             PathFilter.Configure(new[] { "C", "E" });

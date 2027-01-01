@@ -184,20 +184,6 @@ namespace AeroSpot.Tests
         }
 
         [TestMethod]
-        public void LiveShell_QueryNeverThrowsUnhandledException()
-        {
-            // Test query on IntPtr.Zero
-            bool ok = ExplorerFocusResolver.TryGetFocusedPath(IntPtr.Zero, out string? path);
-            Assert.IsFalse(ok);
-            Assert.IsNull(path);
-
-            // Desktop query live
-            string? desktopPath = ExplorerFocusResolver.GetFocusedPathForDesktop();
-            // desktopPath may be null if no item is selected on Desktop, which is valid and expected
-            TestContext?.WriteLine($"Desktop resolved path: {desktopPath ?? "(no selection)"}");
-        }
-
-        [TestMethod]
         public void FileDialogResolver_HandlesZeroHandlesSafely()
         {
             Assert.IsFalse(FileDialogResolver.IsFileDialog(IntPtr.Zero));

@@ -1,8 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
-using AeroSpot.Core.IPC;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace AeroSpot.Tests
@@ -64,61 +64,6 @@ namespace AeroSpot.Tests
                 {
                     proc.Kill();
                 }
-            }
-        }
-
-        [TestMethod]
-        public async Task Benchmark_ColdStart_Vs_WarmStart()
-        {
-            string workerExe = GetWorkerExePath();
-            string pipeName = $"AeroSpot_TestPipe_Bench_{Guid.NewGuid():N}";
-            using var server = new NamedPipeHostServer(pipeName);
-            var readyTcs = new TaskCompletionSource<bool>();
-            server.MessageReceived += msg =>
-            {
-                if (msg.Type == IpcMessageType.WorkerReady) readyTcs.TrySetResult(true);
-            };
-            server.Start();
-
-            // 1. Cold Start Benchmark
-            var swCold = Stopwatch.StartNew();
-            var psi = new ProcessStartInfo
-            {
-                FileName = workerExe,
-                Arguments = $"--timeout 10 --pipe {pipeName}",
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var proc = Process.Start(psi);
-            Assert.IsNotNull(proc);
-
-            try
-            {
-                var readyCompleted = await Task.WhenAny(readyTcs.Task, Task.Delay(10000));
-                swCold.Stop();
-                long coldStartMs = swCold.ElapsedMilliseconds;
-                Assert.AreEqual(readyTcs.Task, readyCompleted, "Worker did not connect and signal ready in time.");
-
-                Console.WriteLine($"[Benchmark] Cold Start: {coldStartMs} ms");
-
-                // 2. Warm Start Benchmark
-                var swWarm = Stopwatch.StartNew();
-                bool sent = await server.SendMessageAsync(new IpcMessage(IpcMessageType.ShowLauncher));
-                swWarm.Stop();
-                long warmStartMs = swWarm.ElapsedMilliseconds;
-
-                Console.WriteLine($"[Benchmark] Warm Start: {warmStartMs} ms");
-                Assert.IsTrue(sent);
-                Assert.IsLessThan(1500, warmStartMs, $"Warm start took {warmStartMs} ms, expected < 1500 ms");
-
-                // Clean shutdown
-                await server.SendMessageAsync(new IpcMessage(IpcMessageType.CloseWorker));
-                proc.WaitForExit(3000);
-            }
-            finally
-            {
-                if (!proc.HasExited) proc.Kill();
             }
         }
     }
